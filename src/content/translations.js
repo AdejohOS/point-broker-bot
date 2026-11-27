@@ -1,0 +1,181 @@
+const translations = {
+  en: {
+    welcome: `👋 Hi, {firstName}!
+
+Welcome to <b>PointBrokerBot</b>! 🚀
+
+Buy and sell points through our marketplace. Escrow is available to help protect your trades.
+
+Choose an option below to get started.`,
+    escrow: "🤝 Escrow",
+    deposit: "➕ Deposit",
+    withdrawal: "➖ Withdrawal",
+    shop: "🛒 eShop",
+    profile: "👤 Profile",
+    support: "📞 Support",
+    community: "🌐 Community",
+    chooseLanguage: "🌍 Please choose your preferred language:",
+    languageUpdated: "✅ Your language has been changed to English.",
+    languageButton: "🌍 Language",
+    back: "⬅️ Back to Main Menu",
+    genericError: "❌ Something went wrong. Please try again.",
+    languageUpdateError: "Unable to update language.",
+  },
+
+  fr: {
+    welcome: `👋 Bonjour, {firstName} !
+
+Bienvenue sur <b>PointBrokerBot</b> ! 🚀
+
+Achetez et vendez des points sur notre place de marché. Le service de séquestre est disponible pour contribuer à protéger vos transactions.
+
+Choisissez une option ci-dessous pour commencer.`,
+    escrow: "🤝 Séquestre",
+    deposit: "➕ Dépôt",
+    withdrawal: "➖ Retrait",
+    shop: "🛒 Boutique",
+    profile: "👤 Profil",
+    support: "📞 Assistance",
+    community: "🌐 Communauté",
+    chooseLanguage: "🌍 Veuillez choisir votre langue préférée :",
+    languageUpdated: "✅ Votre langue a été changée en français.",
+    languageButton: "🌍 Langue",
+    back: "⬅️ Retour au menu principal",
+    genericError: "❌ Une erreur s’est produite. Veuillez réessayer.",
+    languageUpdateError: "Impossible de mettre à jour la langue.",
+  },
+
+  es: {
+    welcome: `👋 ¡Hola, {firstName}!
+
+¡Te damos la bienvenida a <b>PointBrokerBot</b>! 🚀
+
+Compra y vende puntos a través de nuestro mercado. El servicio de depósito en garantía está disponible para ayudar a proteger tus operaciones.
+
+Elige una opción para comenzar.`,
+    escrow: "🤝 Depósito en garantía",
+    deposit: "➕ Depositar",
+    withdrawal: "➖ Retirar",
+    shop: "🛒 Tienda",
+    profile: "👤 Perfil",
+    support: "📞 Soporte",
+    community: "🌐 Comunidad",
+    chooseLanguage: "🌍 Elige tu idioma preferido:",
+    languageUpdated: "✅ Tu idioma se ha cambiado a español.",
+    languageButton: "🌍 Idioma",
+    back: "⬅️ Volver al menú principal",
+    genericError: "❌ Se produjo un error. Inténtalo de nuevo.",
+    languageUpdateError: "No se pudo actualizar el idioma.",
+  },
+
+  de: {
+    welcome: `👋 Hallo, {firstName}!
+
+Willkommen bei <b>PointBrokerBot</b>! 🚀
+
+Kaufe und verkaufe Punkte über unseren Marktplatz. Ein Treuhandservice steht zur Verfügung, um deine Transaktionen besser zu schützen.
+
+Wähle unten eine Option, um loszulegen.`,
+    escrow: "🤝 Treuhandservice",
+    deposit: "➕ Einzahlung",
+    withdrawal: "➖ Auszahlung",
+    shop: "🛒 Shop",
+    profile: "👤 Profil",
+    support: "📞 Support",
+    community: "🌐 Community",
+    chooseLanguage: "🌍 Bitte wähle deine bevorzugte Sprache:",
+    languageUpdated: "✅ Deine Sprache wurde auf Deutsch geändert.",
+    languageButton: "🌍 Sprache",
+    back: "⬅️ Zurück zum Hauptmenü",
+    genericError: "❌ Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
+    languageUpdateError: "Die Sprache konnte nicht aktualisiert werden.",
+  },
+
+  zh: {
+    welcome: `👋 你好，{firstName}！
+
+欢迎使用 <b>PointBrokerBot</b>！🚀
+
+您可以通过我们的市场买卖积分。我们提供托管交易服务，帮助保护您的交易。
+
+请选择下方选项开始使用。`,
+    escrow: "🤝 托管交易",
+    deposit: "➕ 充值",
+    withdrawal: "➖ 提现",
+    shop: "🛒 商店",
+    profile: "👤 个人资料",
+    support: "📞 客服支持",
+    community: "🌐 社区",
+    chooseLanguage: "🌍 请选择您的首选语言：",
+    languageUpdated: "✅ 您的语言已更改为中文。",
+    languageButton: "🌍 语言",
+    back: "⬅️ 返回主菜单",
+    genericError: "❌ 出现错误，请重试。",
+    languageUpdateError: "无法更新语言。",
+  },
+
+  hi: {
+    welcome: `👋 नमस्ते, {firstName}!
+
+<b>PointBrokerBot</b> में आपका स्वागत है! 🚀
+
+हमारे मार्केटप्लेस के माध्यम से पॉइंट खरीदें और बेचें। आपके लेन-देन को सुरक्षित रखने में मदद के लिए एस्क्रो सेवा उपलब्ध है।
+
+शुरू करने के लिए नीचे एक विकल्प चुनें।`,
+    escrow: "🤝 एस्क्रो",
+    deposit: "➕ जमा करें",
+    withdrawal: "➖ निकालें",
+    shop: "🛒 दुकान",
+    profile: "👤 प्रोफ़ाइल",
+    support: "📞 सहायता",
+    community: "🌐 समुदाय",
+    chooseLanguage: "🌍 कृपया अपनी पसंदीदा भाषा चुनें:",
+    languageUpdated: "✅ आपकी भाषा हिंदी में बदल दी गई है।",
+    languageButton: "🌍 भाषा",
+    back: "⬅️ मुख्य मेनू पर वापस जाएँ",
+    genericError: "❌ कुछ गलत हो गया। कृपया फिर से प्रयास करें।",
+    languageUpdateError: "भाषा अपडेट नहीं हो सकी।",
+  },
+
+  ru: {
+    welcome: `👋 Привет, {firstName}!
+
+Добро пожаловать в <b>PointBrokerBot</b>! 🚀
+
+Покупайте и продавайте баллы на нашей торговой площадке. Эскроу-сервис помогает защитить ваши сделки.
+
+Выберите вариант ниже, чтобы начать.`,
+    escrow: "🤝 Эскроу",
+    deposit: "➕ Пополнение",
+    withdrawal: "➖ Вывод средств",
+    shop: "🛒 Магазин",
+    profile: "👤 Профиль",
+    support: "📞 Поддержка",
+    community: "🌐 Сообщество",
+    chooseLanguage: "🌍 Пожалуйста, выберите предпочитаемый язык:",
+    languageUpdated: "✅ Язык изменён на русский.",
+    languageButton: "🌍 Язык",
+    back: "⬅️ Назад в главное меню",
+    genericError: "❌ Что-то пошло не так. Пожалуйста, попробуйте ещё раз.",
+    languageUpdateError: "Не удалось обновить язык.",
+  },
+};
+
+const DEFAULT_LANGUAGE = "en";
+
+export function getSupportedLanguages() {
+  return Object.keys(translations);
+}
+
+export function translate(language, key, variables = {}) {
+  const selectedLanguage = translations[language] ? language : DEFAULT_LANGUAGE;
+
+  const template =
+    translations[selectedLanguage][key] ??
+    translations[DEFAULT_LANGUAGE][key] ??
+    key;
+
+  return template.replace(/\{(\w+)\}/g, (match, name) => {
+    return String(variables[name] ?? match);
+  });
+}

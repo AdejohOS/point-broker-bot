@@ -1,0 +1,36 @@
+import { UserService } from "./user.service.js";
+import { mainKeyboard } from "../../bot/keyboards/main.keyboard.js";
+import { welcomeMessage } from "../../content/welcome.js";
+import { translate } from "../../content/translations.js";
+import { languageKeyboard } from "../language/language.keyboard.js";
+import { clearWithdrawalState } from "../withdrawal/withdrawal.state.js";
+
+export async function start(ctx) {
+  clearWithdrawalState(ctx.from.id);
+
+  const user = await UserService.registerTelegramUser(ctx.from);
+
+  if (!user.languageSelected) {
+    await ctx.reply(translate("en", "chooseLanguage"), languageKeyboard());
+    return;
+  }
+
+  const language = user.preferredLanguage || "en";
+
+  await ctx.reply(welcomeMessage(ctx.from.first_name, language), {
+    parse_mode: "HTML",
+    ...mainKeyboard(ctx.from.id, language),
+  });
+}
+
+export async function menu(ctx) {
+  clearWithdrawalState(ctx.from.id);
+
+  const user = await UserService.registerTelegramUser(ctx.from);
+  const language = user.preferredLanguage || "en";
+
+  await ctx.reply(welcomeMessage(ctx.from.first_name, language), {
+    parse_mode: "HTML",
+    ...mainKeyboard(ctx.from.id, language),
+  });
+}

@@ -33,7 +33,7 @@ export function registerWithdrawalActions(bot) {
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply("User not found.");
+      return ctx.reply(translateWithdrawal("en", "userNotFound"));
     }
 
     const language = user.preferredLanguage || "en";
@@ -181,15 +181,15 @@ export function registerWithdrawalActions(bot) {
         const adminLanguage = admin.preferredLanguage || "en";
 
         const adminMessage = `
-<b>💸 New Withdrawal Request</b>
+<b>${translateWithdrawal(adminLanguage, "newWithdrawalRequest")}</b>
 
 <b>${translateWithdrawal(adminLanguage, "reference")}</b>
 <code>${withdrawal.reference}</code>
 
-<b>User</b>
+<b>${translateWithdrawal(adminLanguage, "user")}</b>
 @${user.username || "N/A"}
 
-<b>Name</b>
+<b>${translateWithdrawal(adminLanguage, "name")}</b>
 ${user.firstName || "N/A"}
 
 <b>${translateWithdrawal(adminLanguage, "amount")}</b>
@@ -210,7 +210,7 @@ ${withdrawal.network}
           reply_markup: Markup.inlineKeyboard([
             [
               styledButton(
-                "👁 Review Withdrawal",
+                translateWithdrawal(adminLanguage, "reviewWithdrawal"),
                 `ADMIN_VIEW_WITHDRAWAL:${withdrawal.id}`,
                 "primary",
               ),
@@ -253,7 +253,7 @@ ${withdrawal.network}
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply("User not found.");
+      return ctx.reply(translateWithdrawal("en", "userNotFound"));
     }
 
     const language = user.preferredLanguage || "en";
@@ -286,7 +286,7 @@ ${withdrawal.network}
       );
     } catch (error) {
       console.error("Withdrawal history error:", error);
-      await ctx.reply("Unable to load your withdrawal history.");
+      await ctx.reply(translateWithdrawal(language, "historyLoadError"));
     }
   });
 
@@ -306,7 +306,7 @@ ${withdrawal.network}
 
       // Prevent invalid page requests
       if (page < 1 || page > totalPages) {
-        return ctx.answerCbQuery("Invalid page.");
+        return ctx.answerCbQuery(translateWithdrawal(language, "invalidPage"));
       }
 
       await ctx.editMessageText(

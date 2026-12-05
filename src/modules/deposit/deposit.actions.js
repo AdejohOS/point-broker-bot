@@ -38,8 +38,9 @@ export function registerDepositAction(bot) {
 
       return ctx.reply(
         `<b>${translateDeposit(language, "enterAmount")}</b>\n\n` +
-          `<b>${translateDeposit(language, "minimumDeposit")}</b>\n\n` +
-          `<b>$${MINIMUM_DEPOSIT.toFixed(2)}</b>`,
+          `<b>${translateDeposit(language, "minimumDeposit", {
+            amount: MINIMUM_DEPOSIT.toFixed(2),
+          })}</b>`,
         {
           parse_mode: "HTML",
           reply_markup: {
@@ -78,7 +79,7 @@ export function registerDepositAction(bot) {
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply("User not found. Please contact support.");
+      return ctx.reply(translateDeposit(language, "userNotFound"));
     }
 
     const admins = await UserRepository.findAdmins();
@@ -86,9 +87,7 @@ export function registerDepositAction(bot) {
     if (admins.length === 0) {
       console.error("No admins found for deposit notification.");
 
-      return ctx.reply(
-        "Your deposit report could not be forwarded. Please contact support.",
-      );
+      return ctx.reply(translateDeposit(language, "reportUnavailable"));
     }
 
     const networkNames = {
@@ -105,9 +104,7 @@ export function registerDepositAction(bot) {
     const amountCents = Number(state.amount);
 
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
-      return ctx.reply(
-        "Invalid deposit amount. Please start your deposit again.",
-      );
+      return ctx.reply(translateDeposit(language, "invalidDepositAmount"));
     }
 
     // Recalculate the fee if it wasn't saved in the deposit state.
@@ -164,9 +161,7 @@ The user has reported sending the payment. Verify the blockchain transaction bef
     }
 
     if (notified === 0) {
-      return ctx.reply(
-        "Your deposit report could not be delivered. Please contact support.",
-      );
+      return ctx.reply(translateDeposit(language, "reportDeliveryFailed"));
     }
 
     const language = user.preferredLanguage || "en";

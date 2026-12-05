@@ -62,7 +62,9 @@ export function registerDepositHandler(bot) {
     // Minimum deposit applies to the amount credited to the wallet.
     if (amountCents < MINIMUM_DEPOSIT * 100) {
       return ctx.reply(
-        `${translateDeposit(language, "minimumDeposit")}\n\n$${MINIMUM_DEPOSIT.toFixed(2)}`,
+        translateDeposit(language, "minimumDeposit", {
+          amount: MINIMUM_DEPOSIT.toFixed(2),
+        }),
       );
     }
 

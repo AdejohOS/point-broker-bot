@@ -1,6 +1,22 @@
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
 import { translateWithdrawal } from "./withdrawal.translations.js";
 
+const DATE_LOCALES = {
+  en: "en-US",
+  fr: "fr-FR",
+  es: "es-ES",
+  de: "de-DE",
+  zh: "zh-CN",
+  hi: "hi-IN",
+  ru: "ru-RU",
+};
+
+const STATUS_KEYS = {
+  pending: "pending",
+  completed: "completed",
+  rejected: "rejected",
+};
+
 function maskAddress(address) {
   if (!address || address.length < 12) {
     return address;
@@ -45,6 +61,16 @@ ${translateWithdrawal(language, "chooseNetwork")}
 `;
 }
 
+const NETWORK_KEYS = {
+  BTC: "networkBtc",
+  TRC20: "networkTrc20",
+  ERC20: "networkErc20",
+  ETH: "networkEth",
+  LTC: "networkLtc",
+  SOL: "networkSol",
+  BSC: "networkBsc",
+};
+
 export function withdrawalHistoryContent(
   withdrawals,
   page,
@@ -63,14 +89,29 @@ ${translateWithdrawal(language, "noWithdrawalHistory")}
   const records = withdrawals.map((withdrawal, index) => {
     const amount = `$${formatMoney(fromMinorUnits(withdrawal.amount))}`;
 
+    const status = String(withdrawal.status || "pending").toLowerCase();
+    const statusKey = STATUS_KEYS[status];
+    const translatedStatus = statusKey
+      ? translateWithdrawal(language, statusKey)
+      : withdrawal.status;
+
+    const networkKey = NETWORK_KEYS[withdrawal.network];
+    const network = networkKey
+      ? translateWithdrawal(language, networkKey)
+      : withdrawal.network;
+
+    const date = new Date(withdrawal.createdAt).toLocaleString(
+      DATE_LOCALES[language] || DATE_LOCALES.en,
+    );
+
     return `
 <b>${index + 1}. ${amount}</b>
 <b>${translateWithdrawal(language, "reference")}:</b>
 <code>${withdrawal.reference}</code>
 
-<b>${translateWithdrawal(language, "network")}:</b> ${withdrawal.network}
-<b>${translateWithdrawal(language, "status")}:</b> ${withdrawal.status.toUpperCase()}
-<b>Date:</b> ${new Date(withdrawal.createdAt).toLocaleString()}
+<b>${translateWithdrawal(language, "network")}:</b> ${network}
+<b>${translateWithdrawal(language, "status")}:</b> ${translatedStatus}
+<b>${translateWithdrawal(language, "date")}:</b> ${date}
 `;
   });
 
@@ -79,6 +120,6 @@ ${translateWithdrawal(language, "noWithdrawalHistory")}
 ━━━━━━━━━━━━━━
 ${records.join("\n")}
 ━━━━━━━━━━━━━━
-Page ${page} of ${totalPages}
+${translateWithdrawal(language, "page")} ${page} / ${totalPages}
 `;
 }

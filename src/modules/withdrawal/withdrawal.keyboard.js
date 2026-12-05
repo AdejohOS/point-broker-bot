@@ -87,7 +87,7 @@ export function withdrawalHistoryKeyboard(page, totalPages, language = "en") {
   if (page > 1) {
     navigation.push(
       styledButton(
-        "⬅ Previous",
+        translateWithdrawal(language, "previous"),
         `WITHDRAW_HISTORY_PAGE:${page - 1}`,
         "primary",
       ),
@@ -96,7 +96,11 @@ export function withdrawalHistoryKeyboard(page, totalPages, language = "en") {
 
   if (page < totalPages) {
     navigation.push(
-      styledButton("Next ➡", `WITHDRAW_HISTORY_PAGE:${page + 1}`, "primary"),
+      styledButton(
+        translateWithdrawal(language, "next"),
+        `WITHDRAW_HISTORY_PAGE:${page + 1}`,
+        "primary",
+      ),
     );
   }
 

@@ -18,6 +18,14 @@ export function mainKeyboard(telegramId, language = "en") {
     [Markup.button.callback(translate(language, "shop"), "SHOP")],
 
     [
+      Markup.button.callback(
+        translate(language, "howToUseButton"),
+        "HOW_TO_USE",
+      ),
+      Markup.button.callback(translate(language, "faqButton"), "FAQ"),
+    ],
+
+    [
       Markup.button.url(
         translate(language, "community"),
         "https://t.me/+IFG0899xstdiZDk0",

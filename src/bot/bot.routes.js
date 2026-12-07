@@ -30,6 +30,8 @@ import { registerTransactionsAction } from "../modules/transactions/transactions
 import { registerBroadcastActions } from "../modules/broadcast/broadcast.actions.js";
 import { registerBroadcastHandler } from "../modules/broadcast/broadcast.handler.js";
 
+import { registerHelpActions } from "../modules/help/help.actions.js";
+
 export async function registerRoutes(bot) {
   bot.use(loggerMiddleware);
 
@@ -69,4 +71,6 @@ export async function registerRoutes(bot) {
 
   registerBroadcastActions(bot);
   registerBroadcastHandler(bot);
+
+  registerHelpActions(bot);
 }

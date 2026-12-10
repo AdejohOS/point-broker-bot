@@ -150,7 +150,6 @@ bc1q8weg8j4ldsfkzvkxuv2u3a7h5kpjufyyqtatlz;
 bc1qnx5dxtxn9q9j2lh2x5z0vjf2vcr2pe76ykhf83;
 bc1q40rq9y83wcjwhm4nctr7xytga43tyw7ee5fjc9;
 bc1q2waacmwrsnet2hc7e4n5t99426tnypjuwl9rd7;
-
 TCiq1j9RNfB3zhx2WmanpErcMBmCxYQ8iL;
 TLre5Ne3LpoXihY3QNuUvHNxGaYVfcCG8a;
 TWhFwroCkF9qvQfxsnbpXrPDNuB94Szjjk;

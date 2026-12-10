@@ -28,7 +28,7 @@ export function mainKeyboard(telegramId, language = "en") {
     [
       Markup.button.url(
         translate(language, "community"),
-        "https://t.me/+IFG0899xstdiZDk0",
+        "https://t.me/pointbrokerchanel",
       ),
       Markup.button.callback(translate(language, "support"), "SUPPORT"),
     ],

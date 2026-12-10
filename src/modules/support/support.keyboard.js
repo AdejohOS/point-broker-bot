@@ -4,7 +4,7 @@ export function supportKeyboard(supportLink) {
   return Markup.inlineKeyboard([
     [Markup.button.url("💬 Contact Support", supportLink)],
 
-    [Markup.button.url("🌍 Join Community", "https://t.me/milestraderchat")],
+    [Markup.button.url("🌍 Join Community", "https://t.me/pointbrokerchanel")],
 
     [Markup.button.callback("🏠 Back to Main Menu", "MAIN_MENU")],
   ]);

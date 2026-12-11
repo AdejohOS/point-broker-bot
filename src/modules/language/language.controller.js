@@ -26,7 +26,7 @@ export async function selectLanguage(ctx) {
 
     await ctx.reply(welcomeMessage(ctx.from.first_name, selectedLanguage), {
       parse_mode: "HTML",
-      ...mainKeyboard(ctx.from.id, selectedLanguage),
+      ...(await mainKeyboard(ctx.from.id, selectedLanguage)),
     });
   } catch (error) {
     console.error("Language update failed:", error);

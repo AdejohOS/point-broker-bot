@@ -19,7 +19,7 @@ export async function start(ctx) {
 
   await ctx.reply(welcomeMessage(ctx.from.first_name, language), {
     parse_mode: "HTML",
-    ...mainKeyboard(ctx.from.id, language),
+    ...(await mainKeyboard(ctx.from.id, language)),
   });
 }
 
@@ -31,6 +31,6 @@ export async function menu(ctx) {
 
   await ctx.reply(welcomeMessage(ctx.from.first_name, language), {
     parse_mode: "HTML",
-    ...mainKeyboard(ctx.from.id, language),
+    ...(await mainKeyboard(ctx.from.id, language)),
   });
 }

@@ -9,14 +9,18 @@ export function registerSupportActions(bot) {
 
     try {
       const settings = await AdminSettingsService.getSupportSettings();
+      const channelLink = await AdminSettingsService.getChannelLink();
 
       const supportUsername = settings.username;
+      if (!supportUsername) {
+        return ctx.reply("Support contact has not been configured yet.");
+      }
 
       const supportLink = `https://t.me/${supportUsername.replace(/^@/, "")}`;
 
       await ctx.editMessageText(supportContent(ctx.from.id, supportUsername), {
         parse_mode: "HTML",
-        reply_markup: supportKeyboard(supportLink).reply_markup,
+        reply_markup: supportKeyboard(supportLink, channelLink).reply_markup,
       });
     } catch (error) {
       console.error("Support settings error:", error);

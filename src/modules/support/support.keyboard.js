@@ -1,13 +1,13 @@
 import { Markup } from "telegraf";
 
-export function supportKeyboard(supportLink) {
+export function supportKeyboard(supportLink, channelLink) {
   return Markup.inlineKeyboard([
     [Markup.button.url("💬 Contact Support", supportLink)],
 
     [
       Markup.button.url(
         "🚆 Join Our Channel",
-        "https://t.me/pointbrokerchanel",
+        channelLink || "https://t.me/pointbrokerchanel",
       ),
     ],
 

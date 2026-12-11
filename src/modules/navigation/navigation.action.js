@@ -17,7 +17,8 @@ export function registerNavigationAction(bot) {
         }),
         {
           parse_mode: "HTML",
-          reply_markup: mainKeyboard(ctx.from.id, language).reply_markup,
+          reply_markup: (await mainKeyboard(ctx.from.id, language))
+            .reply_markup,
         },
       );
     } catch (error) {

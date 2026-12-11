@@ -2,8 +2,11 @@ import { Markup } from "telegraf";
 import { translate } from "../../content/translations.js";
 import { isAdmin } from "../../config/admin.js";
 import { styledButton } from "../../utils/telegram.js";
+import { AdminSettingsRepository } from "../../modules/admin/admin.settings.repository.js";
 
-export function mainKeyboard(telegramId, language = "en") {
+export async function mainKeyboard(telegramId, language = "en") {
+  const communityLink = await AdminSettingsRepository.get("community_link");
+
   const keyboard = [
     [Markup.button.callback(translate(language, "escrow"), "ESCROW_PANEL")],
     [
@@ -28,7 +31,7 @@ export function mainKeyboard(telegramId, language = "en") {
     [
       Markup.button.url(
         translate(language, "community"),
-        "https://t.me/+IFG0899xstdiZDk0",
+        communityLink || "Your community link is not configured yet.",
       ),
       Markup.button.callback(translate(language, "support"), "SUPPORT"),
     ],

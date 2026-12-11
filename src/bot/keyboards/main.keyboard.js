@@ -29,10 +29,9 @@ export async function mainKeyboard(telegramId, language = "en") {
     ],
 
     [
-      Markup.button.url(
-        translate(language, "community"),
-        communityLink || "Your community link is not configured yet.",
-      ),
+      ...(communityLink
+        ? [Markup.button.url(translate(language, "community"), communityLink)]
+        : []),
       Markup.button.callback(translate(language, "support"), "SUPPORT"),
     ],
     [

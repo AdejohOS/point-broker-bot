@@ -173,4 +173,9 @@ export const CREDIT_SOURCES = [
   { label: "Ł Litecoin (LTC)", value: "LTC", source: "Litecoin (LTC)" },
   { label: "◎ Solana (SOL)", value: "SOL", source: "Solana (SOL)" },
   { label: "🔶 BNB | Bep20", value: "BSC", source: "BNB (BEP20)" },
+  {
+    label: "➕ Manual Credit",
+    value: "MANUAL",
+    source: "Manual Admin Credit",
+  },
 ];

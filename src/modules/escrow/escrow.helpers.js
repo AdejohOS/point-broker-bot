@@ -15,7 +15,7 @@ export async function sendEscrowConfirmation(ctx) {
 export function resolveEscrowStatuses(type) {
   switch (type) {
     case "pending":
-      return [ESCROW_STATUS.PENDING_SELLER];
+      return [ESCROW_STATUS.PENDING];
 
     case "active":
       return [ESCROW_STATUS.ACCEPTED, ESCROW_STATUS.DELIVERED];

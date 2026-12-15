@@ -5,7 +5,7 @@ import {
   subcategories,
   orders,
 } from "../../database/schema/index.js";
-import { eq, desc, count, and } from "drizzle-orm";
+import { eq, desc, count, and, gt } from "drizzle-orm";
 import { PRODUCT_STATUS } from "../../utils/references.js";
 
 export class ProductRepository {
@@ -41,7 +41,9 @@ export class ProductRepository {
     return db
       .select()
       .from(products)
-      .where(eq(products.status, PRODUCT_STATUS.ACTIVE))
+      .where(
+        and(eq(products.status, PRODUCT_STATUS.ACTIVE), gt(products.stock, 0)),
+      )
       .orderBy(desc(products.createdAt))
       .limit(limit)
       .offset((page - 1) * limit);
@@ -53,7 +55,9 @@ export class ProductRepository {
         total: count(),
       })
       .from(products)
-      .where(eq(products.status, PRODUCT_STATUS.ACTIVE));
+      .where(
+        and(eq(products.status, PRODUCT_STATUS.ACTIVE), gt(products.stock, 0)),
+      );
 
     return Number(result[0].total);
   }
@@ -109,6 +113,7 @@ export class ProductRepository {
         and(
           eq(products.status, PRODUCT_STATUS.ACTIVE),
           eq(products.subcategoryId, subcategoryId),
+          gt(products.stock, 0),
         ),
       )
       .orderBy(desc(products.createdAt))
@@ -124,6 +129,7 @@ export class ProductRepository {
         and(
           eq(products.status, PRODUCT_STATUS.ACTIVE),
           eq(products.subcategoryId, subcategoryId),
+          gt(products.stock, 0),
         ),
       );
 

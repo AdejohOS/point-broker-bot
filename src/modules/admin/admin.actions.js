@@ -1,6 +1,6 @@
 import { isAdmin } from "../../config/admin.js";
-import { adminKeyboard } from "./admin.keyboard.js";
-import { searchUserKeyboard } from "./admin.keyboard.js";
+import { adminKeyboard, searchUserKeyboard } from "./admin.keyboard.js";
+
 import { Markup } from "telegraf";
 import {
   setAdminState,

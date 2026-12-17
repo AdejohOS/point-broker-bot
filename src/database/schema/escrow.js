@@ -30,7 +30,7 @@ export const escrows = pgTable("escrows", {
 
   description: text("description"),
 
-  status: text("status").default(ESCROW_STATUS.PENDING_SELLER).notNull(),
+  status: text("status").default(ESCROW_STATUS.PENDING).notNull(),
   winnerId: uuid("winner_id").references(() => users.id),
 
   createdBy: uuid("created_by")

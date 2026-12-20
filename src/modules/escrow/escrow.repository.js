@@ -308,4 +308,20 @@ export class EscrowRepository {
 
     return escrow ?? null;
   }
+
+  static async countCompletedDeals(userId) {
+    const [result] = await db
+      .select({
+        total: count(),
+      })
+      .from(escrows)
+      .where(
+        and(
+          eq(escrows.status, ESCROW_STATUS.COMPLETED),
+          or(eq(escrows.buyerId, userId), eq(escrows.sellerId, userId)),
+        ),
+      );
+
+    return Number(result.total);
+  }
 }

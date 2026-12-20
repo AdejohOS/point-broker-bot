@@ -3,7 +3,7 @@ import { formatMoney, fromMinorUnits } from "../../utils/money.js";
 
 export function shopMainKeyboard() {
   return Markup.inlineKeyboard([
-    [Markup.button.callback("🔎 Browse Products", "SHOP_CATEGORIES")],
+    [Markup.button.callback("Search Products", "SHOP_CATEGORIES")],
     [Markup.button.callback("📦 My Orders", "MY_ORDERS")],
     [Markup.button.callback("🏠 Main Menu", "MAIN_MENU")],
   ]);

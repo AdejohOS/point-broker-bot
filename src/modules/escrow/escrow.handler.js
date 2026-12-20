@@ -8,6 +8,10 @@ import {
   escrowUserResultKeyboard,
   escrowUserNotFoundKeyboard,
 } from "./escrow.keyboard.js";
+
+import { EscrowRepository } from "./escrow.repository.js";
+import { EscrowRatingRepository } from "./escrow.rating.repository.js";
+
 import {
   formatMoney,
   fromMinorUnits,
@@ -33,6 +37,17 @@ export function registerEscrowHandler(bot) {
         }
 
         const seller = await UserRepository.findByUsername(username);
+        if (!seller) {
+          const enteredUsername = `@${username}`;
+
+          return ctx.reply(
+            `❌ <b>User not found!</b>\n\nUser with username "${enteredUsername}" does not exist on PointBroker.`,
+            {
+              parse_mode: "HTML",
+              reply_markup: escrowUserNotFoundKeyboard().reply_markup,
+            },
+          );
+        }
         if (seller.status === "banned") {
           return ctx.reply(
             "🚫 <b>Escrow Unavailable</b>\n\n" +
@@ -47,23 +62,16 @@ export function registerEscrowHandler(bot) {
           );
         }
 
-        if (!seller) {
-          const enteredUsername = `@${username}`;
-
-          return ctx.reply(
-            `❌ <b>User not found!</b>\n\nUser with username "${enteredUsername}" does not exist on PointBroker.`,
-            {
-              parse_mode: "HTML",
-              reply_markup: escrowUserNotFoundKeyboard().reply_markup,
-            },
-          );
-        }
-
         if (Number(seller.telegramId) === Number(ctx.from.id)) {
           return ctx.reply(
             "<b>You cannot create a deal with yourself.</b> Please enter another username.",
           );
         }
+
+        const [completedDeals, ratingSummary] = await Promise.all([
+          EscrowRepository.countCompletedDeals(seller.id),
+          EscrowRatingRepository.getSummary(seller.id),
+        ]);
 
         setEscrowState(ctx.from.id, {
           ...state,
@@ -75,8 +83,17 @@ export function registerEscrowHandler(bot) {
           [seller.firstName, seller.lastName].filter(Boolean).join(" ") ||
           "PointBrokerBot User";
 
+        const averageRating = Number(ratingSummary.average).toFixed(1);
+
         return ctx.reply(
-          `👤 <b>User Found</b>\n\n<b>Name:</b> ${displayName}\n<b>Username:</b> @${seller.username}\n\nWould you like to create an escrow deal with this user?`,
+          `👤 <b>User Found</b>\n\n` +
+            `<b>Name:</b> ${displayName}\n` +
+            `<b>Username:</b> @${seller.username}\n\n` +
+            `📊 <b>Trading Stats</b>\n` +
+            `<b>Completed Deals:</b> ${completedDeals}\n` +
+            `<b>Rating:</b> ${averageRating}/5 ⭐\n` +
+            `<b>Reviews:</b> ${ratingSummary.total}\n\n` +
+            `Would you like to create an escrow deal with this user?`,
           {
             parse_mode: "HTML",
             reply_markup: escrowUserResultKeyboard().reply_markup,

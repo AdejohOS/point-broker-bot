@@ -18,6 +18,10 @@ Available:<b> $${formatMoney(fromMinorUnits(user.availableBalance ?? 0))}</b>
 Locked:<b> $${formatMoney(fromMinorUnits(user.lockedBalance ?? 0))}</b>
 Total:<b> $${formatMoney(fromMinorUnits(Number(user.availableBalance ?? 0) + Number(user.lockedBalance ?? 0)))}</b>
 
+📥 <b>Deposit Addresses</b>
+BTC: <code>${user.btcAddress ?? "Not Assigned"}</code>
+USDT (TRC20): <code>${user.usdtAddress ?? "Not Assigned"}</code>
+
 🛡 <b>Account</b>
 Joined: ${new Date(user.createdAt).toLocaleDateString()}`;
 }

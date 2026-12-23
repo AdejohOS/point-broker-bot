@@ -20,7 +20,7 @@ const translations = {
     back: "⬅️ Back to Deposit Networks",
     backToMainMenu: "⬅️ Back to Main Menu",
     notificationSent:
-      "✅ Your deposit report has been submitted successfully. Your payment is awaiting admin verification.",
+      "✅ Your deposit report has been submitted successfully. Your payment is will be available once confirmed on blockchain.",
     startRequired: "Please start the bot using /start before making a deposit.",
     userNotFound: "User account not found. Please contact support.",
     invalidDepositAmount:
@@ -53,7 +53,7 @@ const translations = {
     back: "⬅️ Retour aux réseaux de dépôt",
     backToMainMenu: "⬅️ Retour au menu principal",
     notificationSent:
-      "✅ Votre déclaration de dépôt a été envoyée. Votre paiement est en attente de vérification par un administrateur.",
+      "✅ Votre déclaration de dépôt a été envoyée. Votre paiement sera disponible une fois confirmé sur la blockchain.",
     startRequired:
       "Veuillez démarrer le bot avec /start avant d'effectuer un dépôt.",
     userNotFound:
@@ -87,7 +87,7 @@ const translations = {
     back: "⬅️ Volver a las redes de depósito",
     backToMainMenu: "⬅️ Volver al menú principal",
     notificationSent:
-      "✅ Tu informe de depósito se ha enviado correctamente. El pago está pendiente de verificación por un administrador.",
+      "✅ Tu informe de depósito se ha enviado correctamente. El pago estará disponible una vez confirmado en la blockchain.",
     startRequired: "Inicia el bot con /start antes de realizar un depósito.",
     userNotFound: "No se encontró tu cuenta. Contacta con soporte.",
     invalidDepositAmount:
@@ -119,7 +119,7 @@ const translations = {
     back: "⬅️ Zurück zu den Einzahlungsnetzwerken",
     backToMainMenu: "⬅️ Zurück zum Hauptmenü",
     notificationSent:
-      "✅ Dein Einzahlungsbericht wurde erfolgreich übermittelt. Deine Zahlung wartet auf die Überprüfung durch einen Administrator.",
+      "✅ Dein Einzahlungsbericht wurde erfolgreich übermittelt. Dein Zahlung wird verfügbar sein, sobald er auf der Blockchain bestätigt ist.",
     startRequired:
       "Bitte starte den Bot mit /start, bevor du eine Einzahlung tätigst.",
     userNotFound:
@@ -151,7 +151,8 @@ const translations = {
     deposited: "我已充值",
     back: "⬅️ 返回充值网络列表",
     backToMainMenu: "⬅️ 返回主菜单",
-    notificationSent: "✅ 您的充值报告已成功提交。您的付款正在等待管理员审核。",
+    notificationSent:
+      "✅ 您的充值报告已成功提交。您的付款将在区块链确认后可用。",
     startRequired: "请先使用 /start 启动机器人，然后再进行充值。",
     userNotFound: "未找到您的用户账户，请联系客服。",
     invalidDepositAmount: "充值金额无效，请重新开始充值。",
@@ -180,7 +181,7 @@ const translations = {
     back: "⬅️ जमा नेटवर्क पर वापस जाएँ",
     backToMainMenu: "⬅️ मुख्य मेनू पर वापस जाएँ",
     notificationSent:
-      "✅ आपका जमा रिपोर्ट सफलतापूर्वक भेज दिया गया है। आपका भुगतान एडमिन की जाँच की प्रतीक्षा में है।",
+      "✅ आपका जमा रिपोर्ट सफलतापूर्वक भेज दिया गया है। आपका भुगतान ब्लॉकचेन पर पुष्टि होने के बाद उपलब्ध होगा।",
     startRequired: "जमा करने से पहले कृपया /start कमांड से बॉट शुरू करें।",
     userNotFound:
       "आपका उपयोगकर्ता खाता नहीं मिला। कृपया सहायता टीम से संपर्क करें।",
@@ -213,7 +214,7 @@ const translations = {
     back: "⬅️ Назад к сетям пополнения",
     backToMainMenu: "⬅️ Назад в главное меню",
     notificationSent:
-      "✅ Отчёт о пополнении успешно отправлен. Ваш платёж ожидает проверки администратором.",
+      "✅ Отчёт о пополнении успешно отправлен. Ваш платёж будет доступен после подтверждения на блокчейне.",
     startRequired: "Перед пополнением запустите бота командой /start.",
     userNotFound:
       "Аккаунт пользователя не найден. Пожалуйста, обратитесь в поддержку.",

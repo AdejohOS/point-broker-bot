@@ -33,7 +33,7 @@ import {
 } from "./admin.dispute.keyboard.js";
 import { adminStatisticsKeyboard } from "./admin.keyboard.js";
 import { statisticsContent } from "./admin.content.js";
-import { styledButton } from "../../utils/telegram.js";
+import { escapeHtml, styledButton } from "../../utils/telegram.js";
 import { translateWithdrawal } from "./admin.withdrawal.translations.js";
 
 export function registerAdminAction(bot) {
@@ -164,7 +164,9 @@ export function registerAdminAction(bot) {
       !["credit", "debit"].includes(state.action) ||
       !state.user ||
       !Number.isSafeInteger(state.amount) ||
-      state.amount <= 0
+      state.amount <= 0 ||
+      (state.action === "debit" &&
+        (typeof state.notes !== "string" || !state.notes.trim()))
     ) {
       return ctx.reply(
         "This wallet action is invalid or has expired. Please start again.",
@@ -226,7 +228,7 @@ Your account has been ${
 ${
   state.action === "credit"
     ? `\n🌐 <b>Deposit Source:</b> ${state.network}`
-    : ""
+    : `\n📝 <b>Reason:</b> ${escapeHtml(state.notes)}`
 }
 
 💳 <b>New Balance:</b> <b>$${formatMoney(fromMinorUnits(wallet.availableBalance))}</b>

@@ -19,7 +19,6 @@ export function withdrawalListContent(title, withdrawals, page, totalPages) {
 
 export function adminWithdrawalDetailsContent(withdrawal) {
   return `<b>💸 Withdrawal Details</b>
-
 ━━━━━━━━━━━━━━
 <b>Reference</b>
 <code>${withdrawal.reference}</code>
@@ -33,7 +32,6 @@ ${withdrawal.firstName}
 
 <b>Network</b>
 ${withdrawal.network}
-
 <b>Wallet Address</b>
 <pre>${withdrawal.address}</pre>
 

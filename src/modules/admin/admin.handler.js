@@ -124,17 +124,24 @@ Enter the amount to ${actionText}.`,
         );
       }
 
-      // Debits go directly to confirmation.
+      // Require a reason before showing the debit confirmation.
       if (state.action === "debit") {
         setAdminState(ctx.from.id, {
           ...state,
           amount,
-          step: "CONFIRM",
+          step: "ENTER_DEBIT_REASON",
           txHash: null,
           notes: null,
         });
 
-        return sendConfirmation(ctx);
+        return ctx.reply(
+          "Enter the reason for this debit (up to 1000 characters).",
+          {
+            reply_markup: {
+              force_reply: true,
+            },
+          },
+        );
       }
 
       // Credits must still select a deposit network.
@@ -149,6 +156,28 @@ Enter the amount to ${actionText}.`,
       return ctx.reply("Select the network for this wallet credit:", {
         reply_markup: networkKeyboard().reply_markup,
       });
+    }
+
+    if (state.step === "ENTER_DEBIT_REASON") {
+      const notes = ctx.message.text.trim();
+
+      if (!notes) {
+        return ctx.reply(
+          "A debit reason is required. Please enter the reason.",
+        );
+      }
+
+      if (notes.length > 1000) {
+        return ctx.reply("The debit reason must be 1000 characters or fewer.");
+      }
+
+      setAdminState(ctx.from.id, {
+        ...state,
+        notes,
+        step: "CONFIRM",
+      });
+
+      return sendConfirmation(ctx);
     }
 
     if (state.step === "IMPORT_ADDRESSES") {

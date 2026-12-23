@@ -1,4 +1,5 @@
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
+import { escapeHtml } from "../../utils/telegram.js";
 
 export function walletConfirmation(state) {
   const isDebit = state.action === "debit";
@@ -12,6 +13,7 @@ export function walletConfirmation(state) {
 
 <b>Amount:</b> $${formatMoney(fromMinorUnits(state.amount))}
 ${!isDebit ? `\n<b>Deposit Source:</b> ${state.network}` : ""}
+${isDebit ? `\n<b>Reason:</b> ${escapeHtml(state.notes)}` : ""}
 
 Are you sure you want to ${isDebit ? "debit" : "credit"} this wallet?`;
 }

@@ -46,11 +46,15 @@ export class AdminService {
       throw new Error("Admin user not found.");
     }
 
+    if (typeof state.notes !== "string" || !state.notes.trim()) {
+      throw new Error("A reason is required for wallet debits.");
+    }
+
     return WalletService.debit({
       userId: state.user.id,
       adminId: admin.id,
       amount: state.amount,
-      notes: state.notes,
+      notes: state.notes.trim(),
     });
   }
   static async getStatistics() {

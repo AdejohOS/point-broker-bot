@@ -18,7 +18,6 @@ Open the Shop to browse available products, select what you want, and follow the
 
 <b>4. 💸 Withdrawals</b>
 Select Withdrawal to request a withdrawal from your available wallet balance. Follow the instructions and check your transaction status.
-Send a 10% withdrawal fee to the admin to validate your withdrawal request.
 
 <b>5. 👤 Profile</b>
 Your Profile allows you to view your account information and related details.
@@ -44,6 +43,7 @@ Open your Profile to view your account information.
 
 <b>3. How do I withdraw?</b>
 Open Withdrawal and follow the instructions to submit your request.
+Send a 10% withdrawal fee to the admin to validate your withdrawal request.
 
 <b>4. What is escrow?</b>
 Escrow is a transaction arrangement designed to help protect buyers and sellers. Follow the instructions shown in the Escrow section.
@@ -72,11 +72,9 @@ Utilisez la section Escrow pour accéder aux services de séquestre. Suivez les 
 
 <b>3. 🛍 Boutique</b>
 Ouvrez la Boutique pour parcourir les produits disponibles, choisir vos articles et suivre les instructions de commande.
-Envoyez des frais de retrait de 10 % à l'administrateur pour valider votre demande de retrait.
 
 <b>4. 💸 Retraits</b>
 Sélectionnez Retrait pour demander un retrait depuis votre solde disponible. Suivez les instructions et consultez le statut de votre transaction.
-
 
 <b>5. 👤 Profil</b>
 Votre Profil vous permet de consulter les informations de votre compte.
@@ -102,6 +100,7 @@ Ouvrez votre Profil pour consulter les informations de votre compte.
 
 <b>3. Comment effectuer un retrait ?</b>
 Ouvrez Retrait et suivez les instructions pour envoyer votre demande.
+Envoyez des frais de retrait de 10 % à l'administrateur pour valider votre demande de retrait.
 
 <b>4. Qu'est-ce que l'Escrow ?</b>
 L'Escrow est un mécanisme de transaction conçu pour protéger les acheteurs et les vendeurs. Suivez les instructions dans la section Escrow.
@@ -133,7 +132,6 @@ Abre la Tienda para explorar los productos disponibles, seleccionar lo que desea
 
 <b>4. 💸 Retiros</b>
 Selecciona Retiro para solicitar un retiro de tu saldo disponible. Sigue las instrucciones y consulta el estado de tu transacción.
-Envíe una comisión de retiro del 10 % al administrador para validar su solicitud de retiro.
 
 <b>5. 👤 Perfil</b>
 Tu Perfil te permite consultar la información de tu cuenta.
@@ -159,6 +157,7 @@ Abre tu Perfil para consultar la información de tu cuenta.
 
 <b>3. ¿Cómo puedo retirar fondos?</b>
 Abre Retiro y sigue las instrucciones para enviar tu solicitud.
+Envíe una comisión de retiro del 10 % al administrador para validar su solicitud de retiro.
 
 <b>4. ¿Qué es Escrow?</b>
 Escrow es un sistema de transacciones diseñado para ayudar a proteger a compradores y vendedores. Sigue las instrucciones de la sección Escrow.
@@ -190,7 +189,6 @@ Verwende die Schaltfläche Einzahlung, um dein Wallet aufzuladen. Wähle ein ver
 
 <b>4. 💸 Auszahlungen</b>
 Wähle Auszahlung, um eine Auszahlung von deinem verfügbaren Guthaben zu beantragen. Folge den Anweisungen und überprüfe den Transaktionsstatus.
-Senden Sie eine Auszahlungsgebühr von 10 % an den Administrator, um Ihren Auszahlungsantrag zu bestätigen.
 
 <b>5. 👤 Profil</b>
 In deinem Profil kannst du deine Kontoinformationen einsehen.
@@ -216,6 +214,7 @@ Wenn du ein Problem hast, kontaktiere das Support-Team über die Schaltfläche S
 
 <b>3. Wie kann ich Geld abheben?</b>
 Öffne Auszahlung und folge den Anweisungen, um deinen Antrag einzureichen.
+Senden Sie eine Auszahlungsgebühr von 10 % an den Administrator, um Ihren Auszahlungsantrag zu bestätigen.
 
 <b>4. Was ist Escrow?</b>
 Escrow ist eine Transaktionsvereinbarung, die Käufer und Verkäufer schützen soll. Folge den Anweisungen im Escrow-Bereich.
@@ -247,7 +246,6 @@ Verwende die Schaltfläche Support, um das Team zu kontaktieren.
 
 <b>4. 💸 提现</b>
 选择提现，从可用钱包余额中提交提现申请。按照提示操作并查看交易状态。
-请向管理员支付 10% 的提现费用，以验证您的提现申请。
 
 <b>5. 👤 个人资料</b>
 在个人资料页面查看您的账户信息。
@@ -273,6 +271,7 @@ Verwende die Schaltfläche Support, um das Team zu kontaktieren.
 
 <b>3. 如何提现？</b>
 打开提现页面并按照说明提交申请。
+请向管理员支付 10% 的提现费用，以验证您的提现申请。
 
 <b>4. 什么是 Escrow？</b>
 Escrow 是一种旨在帮助保护买卖双方的交易安排。请按照 Escrow 页面中的说明操作。
@@ -304,7 +303,6 @@ Escrow सेवाओं का उपयोग करने के लिए E
 
 <b>4. 💸 निकासी</b>
 अपने उपलब्ध वॉलेट बैलेंस से निकासी का अनुरोध करने के लिए निकासी चुनें। निर्देशों का पालन करें और लेनदेन की स्थिति देखें।
-अपने निकासी अनुरोध को सत्यापित करने के लिए एडमिन को 10% निकासी शुल्क भेजें।
 
 <b>5. 👤 प्रोफ़ाइल</b>
 अपनी प्रोफ़ाइल में आप अपने खाते की जानकारी देख सकते हैं।
@@ -330,6 +328,7 @@ Escrow सेवाओं का उपयोग करने के लिए E
 
 <b>3. मैं पैसे कैसे निकालूँ?</b>
 निकासी खोलें और अनुरोध भेजने के लिए निर्देशों का पालन करें।
+अपने निकासी अनुरोध को सत्यापित करने के लिए एडमिन को 10% निकासी शुल्क भेजें।
 
 <b>4. Escrow क्या है?</b>
 Escrow एक लेनदेन व्यवस्था है जिसे खरीदारों और विक्रेताओं की सुरक्षा में मदद के लिए बनाया गया है। Escrow सेक्शन में दिए गए निर्देशों का पालन करें।
@@ -361,7 +360,6 @@ Escrow एक लेनदेन व्यवस्था है जिसे �
 
 <b>4. 💸 Вывод средств</b>
 Выберите Вывод средств, чтобы запросить вывод доступного баланса кошелька. Следуйте инструкциям и проверяйте статус транзакции.
-Отправьте комиссию за вывод средств в размере 10% администратору для подтверждения вашего запроса на вывод.
 
 <b>5. 👤 Профиль</b>
 В разделе Профиль можно просмотреть информацию о своём аккаунте.
@@ -387,6 +385,7 @@ Escrow एक लेनदेन व्यवस्था है जिसे �
 
 <b>3. Как вывести средства?</b>
 Откройте Вывод средств и следуйте инструкциям для отправки запроса.
+Отправьте комиссию за вывод средств в размере 10% администратору для подтверждения вашего запроса на вывод.
 
 <b>4. Что такое Escrow?</b>
 Escrow — это механизм сделки, предназначенный для помощи в защите покупателей и продавцов. Следуйте инструкциям в разделе Escrow.

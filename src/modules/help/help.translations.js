@@ -18,6 +18,7 @@ Open the Shop to browse available products, select what you want, and follow the
 
 <b>4. 💸 Withdrawals</b>
 Select Withdrawal to request a withdrawal from your available wallet balance. Follow the instructions and check your transaction status.
+Send a 10% withdrawal fee to the admin to validate your withdrawal request.
 
 <b>5. 👤 Profile</b>
 Your Profile allows you to view your account information and related details.
@@ -71,9 +72,11 @@ Utilisez la section Escrow pour accéder aux services de séquestre. Suivez les 
 
 <b>3. 🛍 Boutique</b>
 Ouvrez la Boutique pour parcourir les produits disponibles, choisir vos articles et suivre les instructions de commande.
+Envoyez des frais de retrait de 10 % à l'administrateur pour valider votre demande de retrait.
 
 <b>4. 💸 Retraits</b>
 Sélectionnez Retrait pour demander un retrait depuis votre solde disponible. Suivez les instructions et consultez le statut de votre transaction.
+
 
 <b>5. 👤 Profil</b>
 Votre Profil vous permet de consulter les informations de votre compte.
@@ -130,6 +133,7 @@ Abre la Tienda para explorar los productos disponibles, seleccionar lo que desea
 
 <b>4. 💸 Retiros</b>
 Selecciona Retiro para solicitar un retiro de tu saldo disponible. Sigue las instrucciones y consulta el estado de tu transacción.
+Envíe una comisión de retiro del 10 % al administrador para validar su solicitud de retiro.
 
 <b>5. 👤 Perfil</b>
 Tu Perfil te permite consultar la información de tu cuenta.
@@ -186,6 +190,7 @@ Verwende die Schaltfläche Einzahlung, um dein Wallet aufzuladen. Wähle ein ver
 
 <b>4. 💸 Auszahlungen</b>
 Wähle Auszahlung, um eine Auszahlung von deinem verfügbaren Guthaben zu beantragen. Folge den Anweisungen und überprüfe den Transaktionsstatus.
+Senden Sie eine Auszahlungsgebühr von 10 % an den Administrator, um Ihren Auszahlungsantrag zu bestätigen.
 
 <b>5. 👤 Profil</b>
 In deinem Profil kannst du deine Kontoinformationen einsehen.
@@ -242,6 +247,7 @@ Verwende die Schaltfläche Support, um das Team zu kontaktieren.
 
 <b>4. 💸 提现</b>
 选择提现，从可用钱包余额中提交提现申请。按照提示操作并查看交易状态。
+请向管理员支付 10% 的提现费用，以验证您的提现申请。
 
 <b>5. 👤 个人资料</b>
 在个人资料页面查看您的账户信息。
@@ -298,6 +304,7 @@ Escrow सेवाओं का उपयोग करने के लिए E
 
 <b>4. 💸 निकासी</b>
 अपने उपलब्ध वॉलेट बैलेंस से निकासी का अनुरोध करने के लिए निकासी चुनें। निर्देशों का पालन करें और लेनदेन की स्थिति देखें।
+अपने निकासी अनुरोध को सत्यापित करने के लिए एडमिन को 10% निकासी शुल्क भेजें।
 
 <b>5. 👤 प्रोफ़ाइल</b>
 अपनी प्रोफ़ाइल में आप अपने खाते की जानकारी देख सकते हैं।
@@ -354,6 +361,7 @@ Escrow एक लेनदेन व्यवस्था है जिसे �
 
 <b>4. 💸 Вывод средств</b>
 Выберите Вывод средств, чтобы запросить вывод доступного баланса кошелька. Следуйте инструкциям и проверяйте статус транзакции.
+Отправьте комиссию за вывод средств в размере 10% администратору для подтверждения вашего запроса на вывод.
 
 <b>5. 👤 Профиль</b>
 В разделе Профиль можно просмотреть информацию о своём аккаунте.

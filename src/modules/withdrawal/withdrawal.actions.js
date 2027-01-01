@@ -33,7 +33,12 @@ export function registerWithdrawalActions(bot) {
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply(translateWithdrawal("en", "userNotFound"));
+      return ctx.reply(
+        translateWithdrawal(
+          ctx.state.user?.preferredLanguage || "en",
+          "userNotFound",
+        ),
+      );
     }
 
     const language = user.preferredLanguage || "en";
@@ -253,7 +258,12 @@ ${withdrawal.network}
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply(translateWithdrawal("en", "userNotFound"));
+      return ctx.reply(
+        translateWithdrawal(
+          ctx.state.user?.preferredLanguage || "en",
+          "userNotFound",
+        ),
+      );
     }
 
     const language = user.preferredLanguage || "en";
@@ -268,9 +278,11 @@ ${withdrawal.network}
   bot.action("WITHDRAW_HISTORY", async (ctx) => {
     await ctx.answerCbQuery();
 
+    let language = ctx.state.user?.preferredLanguage || "en";
+
     try {
       const user = await UserRepository.findByTelegramId(ctx.from.id);
-      const language = user?.preferredLanguage || "en";
+      language = user?.preferredLanguage || language;
 
       const result = await WithdrawalService.listByUser(ctx.from.id, 1);
 
@@ -294,11 +306,13 @@ ${withdrawal.network}
   bot.action(/^WITHDRAW_HISTORY_PAGE:(\d+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    let language = ctx.state.user?.preferredLanguage || "en";
+
     try {
       const page = Number(ctx.match[1]);
 
       const user = await UserRepository.findByTelegramId(ctx.from.id);
-      const language = user?.preferredLanguage || "en";
+      language = user?.preferredLanguage || language;
 
       const result = await WithdrawalService.listByUser(ctx.from.id, page);
 
@@ -324,7 +338,7 @@ ${withdrawal.network}
       );
     } catch (error) {
       console.error("Withdrawal history pagination error:", error);
-      await ctx.reply("Unable to load withdrawal history.");
+      await ctx.reply(translateWithdrawal(language, "historyLoadError"));
     }
   });
 }

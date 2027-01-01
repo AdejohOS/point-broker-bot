@@ -63,18 +63,48 @@ export function withdrawalConfirmKeyboard(language = "en") {
 
 export function withdrawalNetworkKeyboard(language = "en") {
   return Markup.inlineKeyboard([
-    [styledButton("₿ Bitcoin (BTC)", "WITHDRAW_NETWORK:BTC", "primary")],
     [
-      styledButton("₮ USDT (TRC20)", "WITHDRAW_NETWORK:TRC20", "primary"),
-      styledButton("₮ USDT (ERC20)", "WITHDRAW_NETWORK:ERC20", "primary"),
+      styledButton(
+        `₿ ${translateWithdrawal(language, "networkBtc")}`,
+        "WITHDRAW_NETWORK:BTC",
+        "primary",
+      ),
     ],
     [
-      styledButton("⟠ Ethereum (ETH)", "WITHDRAW_NETWORK:ETH", "primary"),
-      styledButton("Ł Litecoin (LTC)", "WITHDRAW_NETWORK:LTC", "primary"),
+      styledButton(
+        `₮ ${translateWithdrawal(language, "networkTrc20")}`,
+        "WITHDRAW_NETWORK:TRC20",
+        "primary",
+      ),
+      styledButton(
+        `₮ ${translateWithdrawal(language, "networkErc20")}`,
+        "WITHDRAW_NETWORK:ERC20",
+        "primary",
+      ),
     ],
     [
-      styledButton("◎ Solana (SOL)", "WITHDRAW_NETWORK:SOL", "primary"),
-      styledButton("🔶 BNB | BEP20", "WITHDRAW_NETWORK:BSC", "primary"),
+      styledButton(
+        `⟠ ${translateWithdrawal(language, "networkEth")}`,
+        "WITHDRAW_NETWORK:ETH",
+        "primary",
+      ),
+      styledButton(
+        `Ł ${translateWithdrawal(language, "networkLtc")}`,
+        "WITHDRAW_NETWORK:LTC",
+        "primary",
+      ),
+    ],
+    [
+      styledButton(
+        `◎ ${translateWithdrawal(language, "networkSol")}`,
+        "WITHDRAW_NETWORK:SOL",
+        "primary",
+      ),
+      styledButton(
+        `🔶 ${translateWithdrawal(language, "networkBsc")}`,
+        "WITHDRAW_NETWORK:BSC",
+        "primary",
+      ),
     ],
     [styledButton(translateWithdrawal(language, "back"), "WALLET", "primary")],
   ]);

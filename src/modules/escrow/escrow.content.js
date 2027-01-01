@@ -1,30 +1,56 @@
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
-import { escrowStatusLabel } from "../../utils/references.js";
+import { ESCROW_STATUS } from "../../utils/references.js";
+import { translateEscrow } from "./escrow.translations.js";
 
-export function escrowConfirmation(state) {
+const dateLocales = {
+  en: "en-US",
+  fr: "fr-FR",
+  es: "es-ES",
+  de: "de-DE",
+  zh: "zh-CN",
+  hi: "hi-IN",
+  ru: "ru-RU",
+  ar: "ar",
+};
+
+function statusLabel(status, language) {
+  const keys = {
+    [ESCROW_STATUS.PENDING]: "pending",
+    [ESCROW_STATUS.ACCEPTED]: "active",
+    [ESCROW_STATUS.DELIVERED]: "itemDelivered",
+    [ESCROW_STATUS.COMPLETED]: "completed",
+    [ESCROW_STATUS.REJECTED]: "rejected",
+    [ESCROW_STATUS.CANCELLED]: "cancelled",
+    [ESCROW_STATUS.DISPUTED]: "disputed",
+  };
+
+  return translateEscrow(language, keys[status] || "status");
+}
+
+export function escrowConfirmation(state, language = "en") {
   return `
-<b>🤝 Confirm Deal</b>
+<b>${translateEscrow(language, "confirmTitle")}</b>
 
-<b>👤 Seller</b>: ${state.seller.username ? `@${state.seller.username}` : state.seller.firstName}
-<b>💰 Amount</b>: <b>$${formatMoney(fromMinorUnits(state.amount))}</b>
-<b>📦 Title</b>: ${state.title}
+<b>${translateEscrow(language, "seller")}</b>: ${state.seller.username ? `@${state.seller.username}` : state.seller.firstName}
+<b>${translateEscrow(language, "amount")}</b>: <b>$${formatMoney(fromMinorUnits(state.amount))}</b>
+<b>${translateEscrow(language, "title")}</b>: ${state.title}
 
-<b>📝 Description</b>
+<b>${translateEscrow(language, "description")}</b>
 <blockquote>${state.description}</blockquote>
 
 ━━━━━━━━━━━━━━
-Do you want to create this deal?
+${translateEscrow(language, "confirmPrompt")}
 `;
 }
 
-export function pendingEscrowsContent(escrows, currentUserId) {
+export function pendingEscrowsContent(escrows, currentUserId, language = "en") {
   if (!escrows.length) {
     return `
-<b>📥 Pending Requests</b>
-You have no pending deal requests.
+<b>${translateEscrow(language, "pendingRequests")}</b>
+${translateEscrow(language, "noPending")}
 `;
   }
-  let text = `<b>📥 Pending Requests (${escrows.length})</b>\n\n`;
+  let text = `<b>${translateEscrow(language, "pendingRequests")} (${escrows.length})</b>\n\n`;
   escrows.forEach((escrow) => {
     const isBuyer = escrow.buyerId === currentUserId;
     text += `
@@ -32,40 +58,57 @@ You have no pending deal requests.
 📦 <b>${escrow.title}</b>
 <code>${escrow.escrowNumber}</code>
 
-${isBuyer ? "🛍 <b>Seller:</b>" : "👤 <b>Buyer:</b>"} @${isBuyer ? escrow.sellerUsername : escrow.buyerUsername}
-💰 <b>Amount:</b> $${formatMoney(fromMinorUnits(escrow.amount))}
-📌 <b>Status:</b> 🟡 Pending
+${isBuyer ? `🛍 <b>${translateEscrow(language, "seller")}:</b>` : `👤 <b>${translateEscrow(language, "buyer")}:</b>`} @${isBuyer ? escrow.sellerUsername : escrow.buyerUsername}
+💰 <b>${translateEscrow(language, "amount")}:</b> $${formatMoney(fromMinorUnits(escrow.amount))}
+📌 <b>${translateEscrow(language, "status")}:</b> ${statusLabel(escrow.status, language)}
 `;
   });
 
   return text;
 }
 
-export function escrowDetailsContent(escrow) {
+export function escrowDetailsContent(escrow, language = "en") {
   return `
-<b>🤝 Deal Details</b>
+<b>${translateEscrow(language, "escrowDetails")}</b>
 ━━━━━━━━━━━━━━━━━━
-<b>Deal:</b> <code>${escrow.escrowNumber}</code>
-<b>Status:</b> ${escrowStatusLabel(escrow.status)}
+<b>${translateEscrow(language, "escrowNumber")}:</b> <code>${escrow.escrowNumber}</code>
+<b>${translateEscrow(language, "status")}:</b> ${statusLabel(escrow.status, language)}
 
-<b>Buyer:</b> @${escrow.buyerUsername}
-<b>Seller:</b> @${escrow.sellerUsername}
+<b>${translateEscrow(language, "buyer")}:</b> @${escrow.buyerUsername}
+<b>${translateEscrow(language, "seller")}:</b> @${escrow.sellerUsername}
 
-<b>💰 Amount:</b> <b>$${formatMoney(fromMinorUnits(escrow.amount))}</b>
-<b>Title:</b> ${escrow.title}
+<b>${translateEscrow(language, "amount")}:</b> <b>$${formatMoney(fromMinorUnits(escrow.amount))}</b>
+<b>${translateEscrow(language, "title")}:</b> ${escrow.title}
 
-<b>Description:</b> 
+<b>${translateEscrow(language, "description")}:</b>
 <blockquote>${escrow.description}</blockquote>
 
-<b>Created:</b> ${new Date(escrow.createdAt).toLocaleString()}
+<b>${translateEscrow(language, "created")}:</b> ${new Date(escrow.createdAt).toLocaleString(dateLocales[language] || dateLocales.en)}
 `;
 }
 
-export function escrowListContent(title, escrows, page, total, limit) {
+export function escrowListContent(
+  status,
+  escrows,
+  page,
+  total,
+  limit,
+  language = "en",
+) {
+  const titleKeys = {
+    pending: "pendingRequests",
+    active: "activeEscrows",
+    cancelled: "cancelledEscrows",
+    completed: "completedEscrows",
+    rejected: "rejectedEscrows",
+    disputed: "disputedEscrows",
+  };
+  const title = translateEscrow(language, titleKeys[status] || "escrowHistory");
+
   if (!escrows.length) {
     return `<b>${title}</b>
 
-No deal found.`;
+${translateEscrow(language, "noEscrows")}`;
   }
 
   const start = (page - 1) * limit + 1;
@@ -73,7 +116,7 @@ No deal found.`;
 
   let text = `<b>${title}</b>
 
-Showing ${start}-${end} of ${total}
+${translateEscrow(language, "showing", { start, end, total })}
 
 `;
 
@@ -82,7 +125,7 @@ Showing ${start}-${end} of ${total}
 <code>${escrow.escrowNumber}</code>
 📦 ${escrow.title}
 💰 $${formatMoney(fromMinorUnits(escrow.amount))}
-${escrowStatusLabel(escrow.status)}
+${statusLabel(escrow.status, language)}
 
 `;
   }
@@ -90,18 +133,18 @@ ${escrowStatusLabel(escrow.status)}
   return text;
 }
 
-export function escrowHistoryContent(summary) {
+export function escrowHistoryContent(summary, language = "en") {
   return `
 
-<b>📜 Deal History</b>
+<b>${translateEscrow(language, "history")}</b>
 ━━━━━━━━━━━━━━
-📥 Pending <b>${summary.pending}</b>
-💰 Cancelled <b>${summary.cancelled}</b>
-🔒 Active <b>${summary.active}</b>
-✅ Completed <b>${summary.completed}</b>
-❌ Rejected <b>${summary.rejected}</b>
-⚖️ Disputed <b>${summary.disputed}</b>
+${translateEscrow(language, "pending")} <b>${summary.pending}</b>
+${translateEscrow(language, "cancelled")} <b>${summary.cancelled}</b>
+${translateEscrow(language, "active")} <b>${summary.active}</b>
+${translateEscrow(language, "completed")} <b>${summary.completed}</b>
+${translateEscrow(language, "rejected")} <b>${summary.rejected}</b>
+${translateEscrow(language, "disputed")} <b>${summary.disputed}</b>
 ━━━━━━━━━━━━━━
-Select a category below.
+${translateEscrow(language, "selectCategory")}
 `;
 }

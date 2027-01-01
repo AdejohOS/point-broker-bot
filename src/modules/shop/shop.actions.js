@@ -2,11 +2,13 @@ import { ProductService } from "./product.service.js";
 import { CategoryRepository } from "./category.repository.js";
 
 import {
+  shopWelcomeContent,
   shopCategoriesContent,
   shopSubcategoriesContent,
   shopListContent,
   shopProductContent,
 } from "./shop.content.js";
+import { translateShop } from "./shop.translations.js";
 
 import {
   shopCategoriesKeyboard,
@@ -24,15 +26,43 @@ import {
 } from "../order/order.keyboard.js";
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
 
+const DATE_LOCALES = {
+  en: "en-US",
+  fr: "fr-FR",
+  es: "es-ES",
+  de: "de-DE",
+  zh: "zh-CN",
+  hi: "hi-IN",
+  ru: "ru-RU",
+  ar: "ar",
+};
+
+const ORDER_STATUS_KEYS = {
+  pending: "orderStatusPending",
+  processing: "orderStatusProcessing",
+  shipped: "orderStatusShipped",
+  delivered: "orderStatusDelivered",
+  completed: "orderStatusCompleted",
+  refunded: "orderStatusRefunded",
+  disputed: "orderStatusDisputed",
+  cancelled: "orderStatusCancelled",
+};
+
+function shopLanguage(ctx) {
+  return ctx.state.user?.preferredLanguage || "en";
+}
+
 export function registerShopActions(bot) {
   bot.action("SHOP", async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
+
     await ctx.editMessageText(
-      "🛍 <b>Welcome to eShop</b>\n\nBrowse our products or check the status of your orders.",
+      shopWelcomeContent(language),
       {
         parse_mode: "HTML",
-        ...shopMainKeyboard(),
+        reply_markup: shopMainKeyboard(language).reply_markup,
       },
     );
   });
@@ -40,11 +70,12 @@ export function registerShopActions(bot) {
   bot.action("SHOP_CATEGORIES", async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const categories = await CategoryRepository.findAll();
 
-    await ctx.editMessageText(shopCategoriesContent(categories), {
+    await ctx.editMessageText(shopCategoriesContent(categories, language), {
       parse_mode: "HTML",
-      reply_markup: shopCategoriesKeyboard(categories).reply_markup,
+      reply_markup: shopCategoriesKeyboard(categories, language).reply_markup,
     });
   });
 
@@ -52,10 +83,11 @@ export function registerShopActions(bot) {
   bot.action(/^SHOP_CATEGORY:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const category = await CategoryRepository.findCategoryById(ctx.match[1]);
 
     if (!category) {
-      return ctx.reply("Category not found.");
+      return ctx.reply(translateShop(language, "categoryNotFound"));
     }
 
     const subcategories = await CategoryRepository.findSubcategories(
@@ -63,11 +95,14 @@ export function registerShopActions(bot) {
     );
 
     await ctx.editMessageText(
-      shopSubcategoriesContent(category, subcategories),
+      shopSubcategoriesContent(category, subcategories, language),
       {
         parse_mode: "HTML",
-        reply_markup: shopSubcategoriesKeyboard(subcategories, category.id)
-          .reply_markup,
+        reply_markup: shopSubcategoriesKeyboard(
+          subcategories,
+          category.id,
+          language,
+        ).reply_markup,
       },
     );
   });
@@ -76,32 +111,38 @@ export function registerShopActions(bot) {
   bot.action(/^SHOP_SUBCATEGORY:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const subcategory = await CategoryRepository.findSubcategoryById(
       ctx.match[1],
     );
 
     if (!subcategory) {
-      return ctx.reply("Subcategory not found.");
+      return ctx.reply(translateShop(language, "subcategoryNotFound"));
     }
 
     const result = await ProductService.listBySubcategory(subcategory.id);
     const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
 
-    await ctx.editMessageText(shopListContent(result.products, 1, totalPages), {
-      parse_mode: "HTML",
-      reply_markup: shopListKeyboard(
-        1,
-        totalPages,
-        result.products,
-        subcategory.id,
-      ).reply_markup,
-    });
+    await ctx.editMessageText(
+      shopListContent(result.products, 1, totalPages, language),
+      {
+        parse_mode: "HTML",
+        reply_markup: shopListKeyboard(
+          1,
+          totalPages,
+          result.products,
+          subcategory.id,
+          language,
+        ).reply_markup,
+      },
+    );
   });
 
   // 4. Paginate products within the same subcategory.
   bot.action(/^SHOP_PRODUCTS:([^:]+):(\d+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const subcategoryId = ctx.match[1];
     const page = Number(ctx.match[2]);
 
@@ -109,7 +150,7 @@ export function registerShopActions(bot) {
       await CategoryRepository.findSubcategoryById(subcategoryId);
 
     if (!subcategory) {
-      return ctx.reply("Subcategory not found.");
+      return ctx.reply(translateShop(language, "subcategoryNotFound"));
     }
 
     const result = await ProductService.listBySubcategory(subcategoryId, page);
@@ -117,7 +158,7 @@ export function registerShopActions(bot) {
     const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
 
     await ctx.editMessageText(
-      shopListContent(result.products, page, totalPages),
+      shopListContent(result.products, page, totalPages, language),
       {
         parse_mode: "HTML",
         reply_markup: shopListKeyboard(
@@ -125,6 +166,7 @@ export function registerShopActions(bot) {
           totalPages,
           result.products,
           subcategoryId,
+          language,
         ).reply_markup,
       },
     );
@@ -135,12 +177,13 @@ export function registerShopActions(bot) {
   bot.action(/^SHOP_SUBCATEGORY_BACK:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const subcategory = await CategoryRepository.findSubcategoryById(
       ctx.match[1],
     );
 
     if (!subcategory) {
-      return ctx.reply("Subcategory not found.");
+      return ctx.reply(translateShop(language, "subcategoryNotFound"));
     }
 
     const parentCategory = await CategoryRepository.findCategoryById(
@@ -148,7 +191,7 @@ export function registerShopActions(bot) {
     );
 
     if (!parentCategory) {
-      return ctx.reply("Category not found.");
+      return ctx.reply(translateShop(language, "categoryNotFound"));
     }
 
     const subcategories = await CategoryRepository.findSubcategories(
@@ -156,12 +199,13 @@ export function registerShopActions(bot) {
     );
 
     await ctx.editMessageText(
-      shopSubcategoriesContent(parentCategory, subcategories),
+      shopSubcategoriesContent(parentCategory, subcategories, language),
       {
         parse_mode: "HTML",
         reply_markup: shopSubcategoriesKeyboard(
           subcategories,
           subcategory.categoryId,
+          language,
         ).reply_markup,
       },
     );
@@ -171,26 +215,29 @@ export function registerShopActions(bot) {
   bot.action(/^SHOP_PRODUCT:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
     const product = await ProductService.getProduct(ctx.match[1]);
 
     if (!product || product.status !== "active") {
-      return ctx.reply("This product is no longer available.");
+      return ctx.reply(translateShop(language, "productUnavailable"));
     }
 
-    await ctx.editMessageText(shopProductContent(product), {
+    await ctx.editMessageText(shopProductContent(product, language), {
       parse_mode: "HTML",
-      reply_markup: shopProductKeyboard(product).reply_markup,
+      reply_markup: shopProductKeyboard(product, language).reply_markup,
     });
   });
 
   bot.action("MY_ORDERS", async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
+
     await ctx.editMessageText(
-      "📦 <b>My Orders</b>\n\nTrack your purchases, confirm delivered orders, and view your completed orders.",
+      `📦 <b>${translateShop(language, "myOrders")}</b>\n\n${translateShop(language, "myOrdersDescription")}`,
       {
         parse_mode: "HTML",
-        ...buyerOrdersCategoriesKeyboard(),
+        reply_markup: buyerOrdersCategoriesKeyboard(language).reply_markup,
       },
     );
   });
@@ -198,6 +245,8 @@ export function registerShopActions(bot) {
     /^BUYER_ORDER_LIST:(awaiting|processing|completed):(\d+)$/,
     async (ctx) => {
       await ctx.answerCbQuery();
+
+      const language = shopLanguage(ctx);
 
       try {
         const category = ctx.match[1];
@@ -212,16 +261,17 @@ export function registerShopActions(bot) {
         const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
 
         const titles = {
-          awaiting: "📨 Awaiting Confirmation",
-          processing: "⚙️ Processing Orders",
-          completed: "✅ Completed Orders",
+          awaiting: `📨 ${translateShop(language, "awaitingConfirmation")}`,
+          processing: `⚙️ ${translateShop(language, "processingOrders")}`,
+          completed: `✅ ${translateShop(language, "completedOrders")}`,
         };
 
         if (!result.orders.length) {
           return ctx.editMessageText(
-            `${titles[category]}\n\nYou have no orders in this category.`,
+            `${titles[category]}\n\n${translateShop(language, "noOrdersInCategory")}`,
             {
-              reply_markup: buyerOrdersCategoriesKeyboard().reply_markup,
+              reply_markup: buyerOrdersCategoriesKeyboard(language)
+                .reply_markup,
             },
           );
         }
@@ -231,10 +281,10 @@ export function registerShopActions(bot) {
           "",
           ...result.orders.map(
             (order) =>
-              `📦 <b>${order.productTitle}</b>\nReference: <code>${order.orderNumber}</code>\nAmount: $${formatMoney(fromMinorUnits(order.amount))}`,
+              `📦 <b>${order.productTitle}</b>\n${translateShop(language, "reference")}: <code>${order.orderNumber}</code>\n${translateShop(language, "amount")}: $${formatMoney(fromMinorUnits(order.amount))}`,
           ),
           "",
-          "Select an order below to view its details.",
+          translateShop(language, "selectOrder"),
         ].join("\n");
 
         await ctx.editMessageText(message, {
@@ -244,37 +294,40 @@ export function registerShopActions(bot) {
             page,
             totalPages,
             result.orders,
+            language,
           ).reply_markup,
         });
       } catch (error) {
         console.error(error);
-        await ctx.reply(error.message);
+        await ctx.reply(translateShop(language, "error"));
       }
     },
   );
   bot.action(/^BUYER_VIEW_ORDER:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
+    const language = shopLanguage(ctx);
+
     try {
       const order = await OrderService.getBuyerOrder(ctx.match[1], ctx.from.id);
 
       const message = [
-        "📦 <b>Order Details</b>",
+        `📦 <b>${translateShop(language, "orderDetails")}</b>`,
         "",
-        `Product: ${order.productTitle}`,
-        `Reference: <code>${order.orderNumber}</code>`,
-        `Amount: $${formatMoney(fromMinorUnits(order.amount))}`,
-        `Status: ${order.status.toUpperCase()}`,
-        `Date: ${new Date(order.createdAt).toLocaleString()}`,
+        `${translateShop(language, "product")}: ${order.productTitle}`,
+        `${translateShop(language, "reference")}: <code>${order.orderNumber}</code>`,
+        `${translateShop(language, "amount")}: $${formatMoney(fromMinorUnits(order.amount))}`,
+        `${translateShop(language, "status")}: ${translateShop(language, ORDER_STATUS_KEYS[order.status] ?? order.status)}`,
+        `${translateShop(language, "date")}: ${new Date(order.createdAt).toLocaleString(DATE_LOCALES[language] || DATE_LOCALES.en)}`,
       ].join("\n");
 
       await ctx.editMessageText(message, {
         parse_mode: "HTML",
-        reply_markup: buyerOrderDetailsKeyboard(order).reply_markup,
+        reply_markup: buyerOrderDetailsKeyboard(order, language).reply_markup,
       });
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(translateShop(language, "error"));
     }
   });
 }

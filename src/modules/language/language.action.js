@@ -7,5 +7,5 @@ export function registerLanguageCommand(bot) {
   bot.action("LANGUAGE_MENU", showLanguageMenu);
 
   // Handles language selection
-  bot.action(/^LANG_SET:(en|fr|es|de|zh|hi|ru)$/, selectLanguage);
+  bot.action(/^LANG_SET:(en|fr|es|de|zh|hi|ru|ar)$/, selectLanguage);
 }

@@ -479,14 +479,15 @@ ${translateWithdrawal(language, "refundMessage")}`,
 
     async (ctx) => {
       await ctx.answerCbQuery();
+      const language = ctx.state.user?.preferredLanguage || "en";
 
       await ctx.editMessageText(
-        adminDisputeContent(),
+        adminDisputeContent(language),
 
         {
           parse_mode: "HTML",
 
-          reply_markup: adminDisputeKeyboard().reply_markup,
+          reply_markup: adminDisputeKeyboard(language).reply_markup,
         },
       );
     },
@@ -496,13 +497,14 @@ ${translateWithdrawal(language, "refundMessage")}`,
 
     async (ctx) => {
       await ctx.answerCbQuery();
+      const language = ctx.state.user?.preferredLanguage || "en";
 
       const page = Number(ctx.match[1]);
 
       const data = await EscrowService.getPendingDisputes(page);
 
       await ctx.editMessageText(
-        pendingDisputesContent(data),
+        pendingDisputesContent(data, language),
 
         {
           parse_mode: "HTML",
@@ -513,6 +515,7 @@ ${translateWithdrawal(language, "refundMessage")}`,
             data.page,
 
             Math.ceil(data.total / data.limit),
+            language,
           ).reply_markup,
         },
       );

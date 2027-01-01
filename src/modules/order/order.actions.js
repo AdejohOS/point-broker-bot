@@ -9,6 +9,7 @@ import { UserRepository } from "../user/user.repository.js";
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
 import { Markup } from "telegraf";
 import { orderDetailsContent } from "./order.content.js";
+import { translateShop } from "../shop/shop.translations.js";
 
 import { ORDER_STATUS } from "../../utils/references.js";
 import {
@@ -40,6 +41,8 @@ export function registerOrderActions(bot) {
 
   bot.action(/^BUY_PRODUCT:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
+
+    const language = ctx.state.user?.preferredLanguage || "en";
 
     try {
       const order = await OrderService.create(ctx.match[1], ctx.from.id);
@@ -100,18 +103,18 @@ export function registerOrderActions(bot) {
       }
 
       await ctx.editMessageText(
-        `✅ <b>Order Created</b>
+        `✅ <b>${translateShop(language, "orderCreated")}</b>
 
-Reference
+${translateShop(language, "reference")}
 
 <code>${order.orderNumber}</code>
 
-Funds have been securely locked.
+${translateShop(language, "fundsLocked")}
 
 ${
   notifiedAdmins > 0
-    ? "The admin has been notified."
-    : "Your order was created, but admin notification is pending."
+    ? translateShop(language, "adminNotified")
+    : translateShop(language, "notificationPending")
 }`,
         { parse_mode: "HTML" },
       );
@@ -125,7 +128,7 @@ ${
       console.error("[ORDER] Purchase failed:", error);
 
       await ctx.reply(
-        "We couldn't complete the purchase. Please contact support if funds were deducted.",
+        translateShop(language, "purchaseError"),
       );
     }
   });

@@ -18,6 +18,16 @@ import {
   toMinorUnits,
 } from "../../utils/money.js";
 import { Markup } from "telegraf";
+import { translateEscrow } from "./escrow.translations.js";
+
+const languageFor = (ctx) => ctx.state.user?.preferredLanguage || "en";
+const translate = (ctx, key, variables) =>
+  translateEscrow(languageFor(ctx), key, variables);
+
+async function languageForTelegramId(telegramId) {
+  const user = await UserRepository.findByTelegramId(telegramId);
+  return user?.preferredLanguage || "en";
+}
 
 export function registerEscrowHandler(bot) {
   bot.on("text", async (ctx, next) => {
@@ -27,45 +37,40 @@ export function registerEscrowHandler(bot) {
     const state = getEscrowState(ctx.from.id);
 
     if (state) {
+      const language = languageFor(ctx);
       if (state.step === "SEARCH_USER") {
         const username = ctx.message.text.trim().replace(/^@/, "");
 
         if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) {
-          return ctx.reply(
-            "Please enter a valid Telegram username, including at least 5 characters. Example: @seller123",
-          );
+          return ctx.reply(translate(ctx, "validUsername"));
         }
 
         const seller = await UserRepository.findByUsername(username);
         if (!seller) {
-          const enteredUsername = `@${username}`;
-
           return ctx.reply(
-            `❌ <b>User not found!</b>\n\nUser with username "${enteredUsername}" does not exist on PointBroker.`,
+            translate(ctx, "userNotFound", { username: `@${username}` }),
             {
               parse_mode: "HTML",
-              reply_markup: escrowUserNotFoundKeyboard().reply_markup,
+              reply_markup: escrowUserNotFoundKeyboard(language).reply_markup,
             },
           );
         }
         if (seller.status === "banned") {
-          return ctx.reply(
-            "🚫 <b>Escrow Unavailable</b>\n\n" +
-              "The user you are trying to trade with has been blocked from PointBroker.\n\n" +
-              "You cannot create an escrow with this user. Please choose another trading partner.",
-            {
-              parse_mode: "HTML",
-              ...Markup.inlineKeyboard([
-                [Markup.button.callback("🤝 Deal Menu", "ESCROW_PANEL")],
-              ]),
-            },
-          );
+          return ctx.reply(translate(ctx, "escrowUnavailable"), {
+            parse_mode: "HTML",
+            ...Markup.inlineKeyboard([
+              [
+                Markup.button.callback(
+                  translate(ctx, "escrowMenu"),
+                  "ESCROW_PANEL",
+                ),
+              ],
+            ]),
+          });
         }
 
         if (Number(seller.telegramId) === Number(ctx.from.id)) {
-          return ctx.reply(
-            "<b>You cannot create a deal with yourself.</b> Please enter another username.",
-          );
+          return ctx.reply(translate(ctx, "noSelfDeal"));
         }
 
         const [completedDeals, ratingSummary] = await Promise.all([
@@ -86,17 +91,16 @@ export function registerEscrowHandler(bot) {
         const averageRating = Number(ratingSummary.average).toFixed(1);
 
         return ctx.reply(
-          `👤 <b>User Found</b>\n\n` +
-            `<b>Name:</b> ${displayName}\n` +
-            `<b>Username:</b> @${seller.username}\n\n` +
-            `📊 <b>Trading Stats</b>\n` +
-            `<b>Completed Deals:</b> ${completedDeals}\n` +
-            `<b>Rating:</b> ${averageRating}/5 ⭐\n` +
-            `<b>Reviews:</b> ${ratingSummary.total}\n\n` +
-            `Would you like to create an escrow deal with this user?`,
+          translate(ctx, "userSearchResult", {
+            name: displayName,
+            username: `@${seller.username}`,
+            completedDeals,
+            rating: averageRating,
+            reviews: ratingSummary.total,
+          }),
           {
             parse_mode: "HTML",
-            reply_markup: escrowUserResultKeyboard().reply_markup,
+            reply_markup: escrowUserResultKeyboard(language).reply_markup,
           },
         );
       }
@@ -105,42 +109,38 @@ export function registerEscrowHandler(bot) {
         const sellerUsername = ctx.message.text.trim();
 
         if (!/^@[a-zA-Z0-9_]{5,32}$/.test(sellerUsername)) {
-          return ctx.reply(
-            "❌ Please enter a valid Telegram username, including @. Example: @username001",
-          );
+          return ctx.reply(translate(ctx, "validUsername"));
         }
 
         const username = sellerUsername.slice(1);
         const seller = await UserRepository.findByUsername(username);
 
-        if (seller.status === "banned") {
+        if (!seller) {
           return ctx.reply(
-            "🚫 <b>Escrow Unavailable</b>\n\n" +
-              "The user you are trying to trade with has been blocked from PointBroker.\n\n" +
-              "You cannot create an escrow with this user. Please choose another trading partner.",
+            translate(ctx, "userNotFound", { username: sellerUsername }),
             {
               parse_mode: "HTML",
-              ...Markup.inlineKeyboard([
-                [Markup.button.callback("🤝 Deal Menu", "ESCROW_PANEL")],
-              ]),
+              reply_markup: escrowUserNotFoundKeyboard(language).reply_markup,
             },
           );
         }
 
-        if (!seller) {
-          return ctx.reply(
-            `❌ <b>User not found!</b>\n\nUser with username "${sellerUsername}" does not exist on PointBroker.`,
-            {
-              parse_mode: "HTML",
-              reply_markup: escrowUserNotFoundKeyboard().reply_markup,
-            },
-          );
+        if (seller.status === "banned") {
+          return ctx.reply(translate(ctx, "escrowUnavailable"), {
+            parse_mode: "HTML",
+            ...Markup.inlineKeyboard([
+              [
+                Markup.button.callback(
+                  translate(ctx, "escrowMenu"),
+                  "ESCROW_PANEL",
+                ),
+              ],
+            ]),
+          });
         }
 
         if (String(seller.telegramId) === String(ctx.from.id)) {
-          return ctx.reply(
-            "❌ You cannot create a deal with yourself. Please enter another username.",
-          );
+          return ctx.reply(translate(ctx, "noSelfDeal"));
         }
 
         setEscrowState(ctx.from.id, {
@@ -149,7 +149,7 @@ export function registerEscrowHandler(bot) {
           seller,
         });
 
-        return ctx.reply("Enter the deal amount.", {
+        return ctx.reply(translate(ctx, "enterAmount"), {
           reply_markup: {
             force_reply: true,
           },
@@ -160,9 +160,7 @@ export function registerEscrowHandler(bot) {
         const rawAmount = ctx.message.text;
 
         if (!/^\d+(\.\d{1,2})?$/.test(rawAmount)) {
-          return ctx.reply(
-            "❌ Please enter a valid amount, such as 20 or 20.50.",
-          );
+          return ctx.reply(translate(ctx, "invalidAmount"));
         }
 
         let amount;
@@ -170,12 +168,12 @@ export function registerEscrowHandler(bot) {
         try {
           amount = toMinorUnits(rawAmount);
         } catch {
-          return ctx.reply("❌ Please enter a valid positive amount.");
+          return ctx.reply(translate(ctx, "positiveAmount"));
         }
 
         // Minimum escrow amount: $20.00
         if (amount < 2000) {
-          return ctx.reply("❌ Minimum deal amount is $20.00.");
+          return ctx.reply(translate(ctx, "minimumAmount"));
         }
 
         setEscrowState(ctx.from.id, {
@@ -184,7 +182,7 @@ export function registerEscrowHandler(bot) {
           amount,
         });
 
-        return ctx.reply("Enter the deal title.", {
+        return ctx.reply(translate(ctx, "enterTitle"), {
           parse_mode: "HTML",
           reply_markup: {
             force_reply: true,
@@ -198,7 +196,7 @@ export function registerEscrowHandler(bot) {
           title: ctx.message.text.trim(),
         });
 
-        return ctx.reply("Enter a description.", {
+        return ctx.reply(translate(ctx, "enterDescription"), {
           parse_mode: "HTML",
           reply_markup: {
             force_reply: true,
@@ -221,6 +219,7 @@ export function registerEscrowHandler(bot) {
 
     if (dispute) {
       if (dispute.step === "REASON") {
+        const language = languageFor(ctx);
         const escrow = await EscrowService.openDispute(
           dispute.escrowId,
 
@@ -231,59 +230,68 @@ export function registerEscrowHandler(bot) {
 
         const details = await EscrowService.getEscrow(escrow.id);
         if (details.sellerTelegramId !== ctx.from.id) {
+          const sellerLanguage = await languageForTelegramId(
+            details.sellerTelegramId,
+          );
           await ctx.telegram.sendMessage(
             details.sellerTelegramId,
 
-            `⚖️ <b>Dispute Opened</b>
+            `<b>${translateEscrow(sellerLanguage, "disputeOpened")}</b>
 
-A dispute has been opened for this deal.
+${translateEscrow(sellerLanguage, "disputeOpenedMessage")}
 
-Funds remain locked while the case is reviewed.`,
+${translateEscrow(sellerLanguage, "fundsRemainLocked")}`,
 
             {
               parse_mode: "HTML",
-              reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+              reply_markup: viewEscrowKeyboard(details.id, sellerLanguage)
+                .reply_markup,
             },
           );
         }
         if (details.buyerTelegramId !== ctx.from.id) {
+          const buyerLanguage = await languageForTelegramId(
+            details.buyerTelegramId,
+          );
           await ctx.telegram.sendMessage(
             details.buyerTelegramId,
 
-            `⚖️ <b>Dispute Opened</b>
+            `<b>${translateEscrow(buyerLanguage, "disputeOpened")}</b>
 
-The deal is now under dispute.
+${translateEscrow(buyerLanguage, "dealUnderDispute")}
 
-An administrator will review the case.`,
+${translateEscrow(buyerLanguage, "adminWillReview")}`,
 
             {
               parse_mode: "HTML",
-              reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+              reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+                .reply_markup,
             },
           );
         }
         const admins = await UserRepository.findAdmins();
 
         for (const admin of admins) {
+          const adminLanguage = admin.preferredLanguage || "en";
           await ctx.telegram.sendMessage(
             admin.telegramId,
-            `🚨 <b>New Deal Dispute</b>
+            `<b>${translateEscrow(adminLanguage, "newDealDispute")}</b>
 
 <code>${details.escrowNumber}</code>
 
-<b>Buyer:</b> @${details.buyerUsername}
-<b>Seller:</b> @${details.sellerUsername}
+<b>${translateEscrow(adminLanguage, "buyer")}:</b> @${details.buyerUsername}
+<b>${translateEscrow(adminLanguage, "seller")}:</b> @${details.sellerUsername}
 
 💰 $${formatMoney(fromMinorUnits(details.amount))}
 
-<b>Reason:</b>
+<b>${translateEscrow(adminLanguage, "reason")}:</b>
 <blockquote>${details.disputeReason}</blockquote>`,
             {
               parse_mode: "HTML",
               reply_markup: Markup.inlineKeyboard([
                 [
                   Markup.button.callback(
-                    "⚖️ Review Dispute",
+                    translateEscrow(adminLanguage, "reviewDispute"),
                     `VIEW_ESCROW:${details.id}`,
                   ),
                 ],
@@ -295,11 +303,11 @@ An administrator will review the case.`,
         clearDisputeState(ctx.from.id);
 
         return ctx.reply(
-          `✅ Your dispute has been submitted.
+          `${translate(ctx, "disputeSubmitted")}
 
-Our administrators have been notified.
+${translate(ctx, "adminsNotified")}
 
-Funds remain securely locked until a decision is made.`,
+${translate(ctx, "fundsRemainLocked")}`,
         );
       }
     }

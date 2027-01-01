@@ -1,57 +1,81 @@
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
+import { translateLookup } from "./lookup.translations.js";
 
-export function userLookupContent() {
-  return `👥 <b>User Lookup</b>
+const languageLocales = {
+  en: "en-US",
+  fr: "fr-FR",
+  es: "es-ES",
+  de: "de-DE",
+  zh: "zh-CN",
+  hi: "hi-IN",
+  ru: "ru-RU",
+  ar: "ar",
+};
 
-Choose how you would like to search for a user.`;
+export function userLookupContent(language = "en") {
+  return `👥 <b>${translateLookup(language, "userLookupTitle")}</b>
+
+${translateLookup(language, "chooseSearch")}`;
 }
 
-export function userDetailsContent(user) {
-  return `👤 <b>User Profile</b>
+export function userDetailsContent(user, language = "en") {
+  const translate = (key) => translateLookup(language, key);
+  const locale = languageLocales[language] ?? languageLocales.en;
+  const joined = new Intl.DateTimeFormat(locale).format(
+    new Date(user.createdAt),
+  );
+  const availableBalance = fromMinorUnits(user.availableBalance ?? 0);
+  const lockedBalance = fromMinorUnits(user.lockedBalance ?? 0);
+  const totalBalance = fromMinorUnits(
+    Number(user.availableBalance ?? 0) + Number(user.lockedBalance ?? 0),
+  );
+
+  return `👤 <b>${translate("profileTitle")}</b>
 ━━━━━━━━━━━━━━━━━━
-👤 <b>Name:</b> ${user.firstName}
-📛 <b>Username:</b> ${user.username ? `@${user.username}` : "Not Set"}
-🆔 <b>Telegram ID:</b> <code>${user.telegramId}</code>
+👤 <b>${translate("name")}:</b> ${user.firstName}
+📛 <b>${translate("username")}:</b> ${user.username ? `@${user.username}` : translate("notSet")}
+🆔 <b>${translate("telegramId")}:</b> <code>${user.telegramId}</code>
 
-💰 <b>Wallet</b>
-Available:<b> $${formatMoney(fromMinorUnits(user.availableBalance ?? 0))}</b>
-Locked:<b> $${formatMoney(fromMinorUnits(user.lockedBalance ?? 0))}</b>
-Total:<b> $${formatMoney(fromMinorUnits(Number(user.availableBalance ?? 0) + Number(user.lockedBalance ?? 0)))}</b>
+💰 <b>${translate("wallet")}</b>
+${translate("available")}:<b> $${formatMoney(availableBalance)}</b>
+${translate("locked")}:<b> $${formatMoney(lockedBalance)}</b>
+${translate("total")}:<b> $${formatMoney(totalBalance)}</b>
 
-📥 <b>Deposit Addresses</b>
-BTC: <code>${user.btcAddress ?? "Not Assigned"}</code>
-USDT (TRC20): <code>${user.usdtAddress ?? "Not Assigned"}</code>
+📥 <b>${translate("depositAddresses")}</b>
+${translate("btc")}: <code>${user.btcAddress ?? translate("notAssigned")}</code>
+${translate("usdtTrc20")}: <code>${user.usdtAddress ?? translate("notAssigned")}</code>
 
-🛡 <b>Account</b>
-Joined: ${new Date(user.createdAt).toLocaleDateString()}`;
+🛡 <b>${translate("account")}</b>
+${translate("joined")}: ${joined}`;
 }
 
-export function lockedFundsContent(result) {
+export function lockedFundsContent(result, language = "en") {
   const { summary, wallet, issues } = result;
 
   const formatAmount = (amount) =>
     `$${formatMoney(fromMinorUnits(amount ?? 0))}`;
+  const translate = (key) => translateLookup(language, key);
 
   const difference = summary.difference ?? 0;
 
-  return `🔍 <b>Locked Funds Investigation</b>
+  return `🔍 <b>${translate("lockedFundsTitle")}</b>
 ━━━━━━━━━━━━━━━━━━
 
-💰 <b>Wallet</b>
-Available: ${formatAmount(wallet.availableBalance)}
-Actual Locked: ${formatAmount(wallet.actualLockedBalance)}
+💰 <b>${translate("wallet")}</b>
+${translate("available")}: ${formatAmount(wallet.availableBalance)}
+${translate("actualLocked")}: ${formatAmount(wallet.actualLockedBalance)}
 
-📊 <b>Reconciliation</b>
-Expected Locked: ${formatAmount(summary.expectedLockedAmount)}
-Difference: ${formatAmount(difference)}
-Unresolved: ${formatAmount(summary.unresolvedAmount)}
+📊 <b>${translate("reconciliation")}</b>
+${translate("expectedLocked")}: ${formatAmount(summary.expectedLockedAmount)}
+${translate("difference")}: ${formatAmount(difference)}
+${translate("unresolved")}: ${formatAmount(summary.unresolvedAmount)}
 
-📁 <b>Active Records</b>
-Escrows: ${summary.activeEscrows}
-Orders: ${summary.activeOrders}
-Withdrawals: ${summary.pendingWithdrawals}
+📁 <b>${translate("activeRecords")}</b>
+${translate("escrows")}: ${summary.activeEscrows}
+${translate("orders")}: ${summary.activeOrders}
+${translate("withdrawals")}: ${summary.pendingWithdrawals}
 
-⚠️ <b>Findings:</b> ${summary.issueCount}
+⚠️ <b>${translate("findings")}:</b> ${summary.issueCount}
 
 ${
   issues.length
@@ -59,12 +83,12 @@ ${
         .slice(0, 10)
         .map(
           (issue, index) =>
-            `${index + 1}. <b>${issue.severity.toUpperCase()}</b>\n${issue.message}`,
+            `${index + 1}. <b>${translate(issue.severity.toLowerCase())}</b>\n${issue.message}`,
         )
         .join("\n\n")
-    : "✅ No discrepancies detected."
+    : translate("noDiscrepancies")
 }
 
 ━━━━━━━━━━━━━━━━━━
-<i>This investigation does not modify wallet balances.</i>`;
+<i>${translate("investigationDisclaimer")}</i>`;
 }

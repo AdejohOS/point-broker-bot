@@ -263,10 +263,16 @@ Submitted: ${addresses.length}`,
         user: profile,
       });
 
-      return ctx.reply(userDetailsContent(profile), {
-        parse_mode: "HTML",
-        reply_markup: userDetailsKeyboard(profile).reply_markup,
-      });
+      return ctx.reply(
+        userDetailsContent(
+          profile,
+          ctx.state.user?.preferredLanguage || "en",
+        ),
+        {
+          parse_mode: "HTML",
+          reply_markup: userDetailsKeyboard(profile).reply_markup,
+        },
+      );
     }
 
     if (state.step === "LOOKUP_ADDRESS") {
@@ -290,10 +296,16 @@ Submitted: ${addresses.length}`,
         user: profile,
       });
 
-      return ctx.reply(userDetailsContent(profile), {
-        parse_mode: "HTML",
-        reply_markup: userDetailsKeyboard(profile).reply_markup,
-      });
+      return ctx.reply(
+        userDetailsContent(
+          profile,
+          ctx.state.user?.preferredLanguage || "en",
+        ),
+        {
+          parse_mode: "HTML",
+          reply_markup: userDetailsKeyboard(profile).reply_markup,
+        },
+      );
     }
 
     return next();

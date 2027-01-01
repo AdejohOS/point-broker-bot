@@ -173,6 +173,31 @@ Wähle unten eine Option, um loszulegen.`,
     genericError: "❌ Что-то пошло не так. Пожалуйста, попробуйте ещё раз.",
     languageUpdateError: "Не удалось обновить язык.",
   },
+
+  ar: {
+    welcome: `👋 مرحباً، {firstName}!
+
+أهلاً بك في <b>PointBrokerBot</b>! 🚀
+
+اشترِ النقاط وبعها من خلال سوقنا الإلكتروني. تتوفر خدمة الوساطة (Escrow) للمساعدة في حماية معاملاتك.
+
+اختر أحد الخيارات أدناه للبدء.`,
+    escrow: "🤝 الضمان",
+    deposit: "➕ إيداع",
+    withdrawal: "➖ سحب",
+    shop: "🛒 المتجر الإلكتروني",
+    profile: "👤 الملف الشخصي",
+    howToUseButton: "📖 كيفية الاستخدام",
+    faqButton: "❓ الأسئلة الشائعة",
+    support: "📞 الدعم",
+    community: "🌐 الانضمام إلى المجموعة",
+    chooseLanguage: "🌍 يرجى اختيار لغتك المفضلة:",
+    languageUpdated: "✅ تم تغيير لغتك إلى العربية.",
+    languageButton: "🌍 اللغة",
+    back: "⬅️ العودة إلى القائمة الرئيسية",
+    genericError: "❌ حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    languageUpdateError: "تعذر تحديث اللغة.",
+  },
 };
 
 const DEFAULT_LANGUAGE = "en";

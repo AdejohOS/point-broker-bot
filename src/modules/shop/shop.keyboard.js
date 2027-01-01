@@ -1,22 +1,47 @@
 import { Markup } from "telegraf";
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
+import { translateShop } from "./shop.translations.js";
 
-export function shopMainKeyboard() {
+export function shopMainKeyboard(language = "en") {
   return Markup.inlineKeyboard([
-    [Markup.button.callback("Search Products", "SHOP_CATEGORIES")],
-    [Markup.button.callback("📦 My Orders", "MY_ORDERS")],
-    [Markup.button.callback("🏠 Main Menu", "MAIN_MENU")],
+    [
+      Markup.button.callback(
+        translateShop(language, "searchProducts"),
+        "SHOP_CATEGORIES",
+      ),
+    ],
+    [
+      Markup.button.callback(
+        `📦 ${translateShop(language, "myOrders")}`,
+        "MY_ORDERS",
+      ),
+    ],
+    [
+      Markup.button.callback(
+        `🏠 ${translateShop(language, "mainMenu")}`,
+        "MAIN_MENU",
+      ),
+    ],
   ]);
 }
-export function shopCategoriesKeyboard(categories) {
+export function shopCategoriesKeyboard(categories, language = "en") {
   return Markup.inlineKeyboard([
     ...categories.map((category) => [
       Markup.button.callback(category.name, `SHOP_CATEGORY:${category.id}`),
     ]),
-    [Markup.button.callback("🛍 Shop Menu", "SHOP")],
+    [
+      Markup.button.callback(
+        `🛍 ${translateShop(language, "shopMenu")}`,
+        "SHOP",
+      ),
+    ],
   ]);
 }
-export function shopSubcategoriesKeyboard(subcategories, categoryId) {
+export function shopSubcategoriesKeyboard(
+  subcategories,
+  categoryId,
+  language = "en",
+) {
   return Markup.inlineKeyboard([
     ...subcategories.map((subcategory) => [
       Markup.button.callback(
@@ -24,11 +49,22 @@ export function shopSubcategoriesKeyboard(subcategories, categoryId) {
         `SHOP_SUBCATEGORY:${subcategory.id}`,
       ),
     ]),
-    [Markup.button.callback("⬅️ Back to Categories", "SHOP")],
+    [
+      Markup.button.callback(
+        `⬅️ ${translateShop(language, "backCategories")}`,
+        "SHOP",
+      ),
+    ],
   ]);
 }
 
-export function shopListKeyboard(page, totalPages, products, subcategoryId) {
+export function shopListKeyboard(
+  page,
+  totalPages,
+  products,
+  subcategoryId,
+  language = "en",
+) {
   const buttons = [];
 
   for (const product of products) {
@@ -45,7 +81,7 @@ export function shopListKeyboard(page, totalPages, products, subcategoryId) {
   if (page > 1) {
     nav.push(
       Markup.button.callback(
-        "⬅ Previous",
+        `⬅ ${translateShop(language, "previous")}`,
         `SHOP_PRODUCTS:${subcategoryId}:${page - 1}`,
       ),
     );
@@ -54,7 +90,7 @@ export function shopListKeyboard(page, totalPages, products, subcategoryId) {
   if (page < totalPages) {
     nav.push(
       Markup.button.callback(
-        "Next ➡",
+        `${translateShop(language, "next")} ➡`,
         `SHOP_PRODUCTS:${subcategoryId}:${page + 1}`,
       ),
     );
@@ -66,19 +102,34 @@ export function shopListKeyboard(page, totalPages, products, subcategoryId) {
 
   buttons.push([
     Markup.button.callback(
-      "⬅️ Back to Subcategories",
+      `⬅️ ${translateShop(language, "backSubcategories")}`,
       `SHOP_SUBCATEGORY_BACK:${subcategoryId}`,
     ),
   ]);
 
-  buttons.push([Markup.button.callback("🏠 Main Menu", "MAIN_MENU")]);
+  buttons.push([
+    Markup.button.callback(
+      `🏠 ${translateShop(language, "mainMenu")}`,
+      "MAIN_MENU",
+    ),
+  ]);
 
   return Markup.inlineKeyboard(buttons);
 }
 
-export function shopProductKeyboard(product) {
+export function shopProductKeyboard(product, language = "en") {
   return Markup.inlineKeyboard([
-    [Markup.button.callback("🛒 Buy Now", `BUY_PRODUCT:${product.id}`)],
-    [Markup.button.callback("⬅️ Back to Shop", "SHOP")],
+    [
+      Markup.button.callback(
+        `🛒 ${translateShop(language, "buyNow")}`,
+        `BUY_PRODUCT:${product.id}`,
+      ),
+    ],
+    [
+      Markup.button.callback(
+        `⬅️ ${translateShop(language, "backToShop")}`,
+        "SHOP",
+      ),
+    ],
   ]);
 }

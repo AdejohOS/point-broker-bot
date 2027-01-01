@@ -19,10 +19,16 @@ export function registerUserActions(bot) {
 
     state.user.status = "banned";
 
-    await ctx.editMessageText(userDetailsContent(state.user), {
-      parse_mode: "HTML",
-      reply_markup: userDetailsKeyboard(state.user).reply_markup,
-    });
+    await ctx.editMessageText(
+      userDetailsContent(
+        state.user,
+        ctx.state.user?.preferredLanguage || "en",
+      ),
+      {
+        parse_mode: "HTML",
+        reply_markup: userDetailsKeyboard(state.user).reply_markup,
+      },
+    );
 
     try {
       await ctx.telegram.sendMessage(
@@ -50,10 +56,16 @@ export function registerUserActions(bot) {
 
     state.user.status = "active";
 
-    await ctx.editMessageText(userDetailsContent(state.user), {
-      parse_mode: "HTML",
-      reply_markup: userDetailsKeyboard(state.user).reply_markup,
-    });
+    await ctx.editMessageText(
+      userDetailsContent(
+        state.user,
+        ctx.state.user?.preferredLanguage || "en",
+      ),
+      {
+        parse_mode: "HTML",
+        reply_markup: userDetailsKeyboard(state.user).reply_markup,
+      },
+    );
 
     try {
       await ctx.telegram.sendMessage(
@@ -125,10 +137,16 @@ export function registerUserActions(bot) {
         return ctx.reply("❌ User not found.");
       }
 
-      await ctx.editMessageText(userDetailsContent(profile), {
-        parse_mode: "HTML",
-        reply_markup: userDetailsKeyboard(profile).reply_markup,
-      });
+      await ctx.editMessageText(
+        userDetailsContent(
+          profile,
+          ctx.state.user?.preferredLanguage || "en",
+        ),
+        {
+          parse_mode: "HTML",
+          reply_markup: userDetailsKeyboard(profile).reply_markup,
+        },
+      );
     } catch (error) {
       console.error("Back to user error:", error);
 

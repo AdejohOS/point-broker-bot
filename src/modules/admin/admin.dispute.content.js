@@ -1,35 +1,35 @@
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
+import { translateEscrow } from "../escrow/escrow.translations.js";
 
-export function adminDisputeContent() {
+export function adminDisputeContent(language = "en") {
   return `
-<b>⚖️ Dispute Center</b>
+<b>${translateEscrow(language, "disputeCenter")}</b>
 ━━━━━━━━━━━━━━
-Manage all escrow disputes from here.
-🟡 Pending
+${translateEscrow(language, "manageDisputes")}
+🟡 ${translateEscrow(language, "pendingDisputes")}
 
-Review disputes awaiting a decision.
-✅ Settled
+${translateEscrow(language, "reviewAwaitingDecision")}
+✅ ${translateEscrow(language, "settledDisputes")}
 
-View disputes already resolved.
+${translateEscrow(language, "viewResolvedDisputes")}
 
 ━━━━━━━━━━━━━━
-Select a category below.
+${translateEscrow(language, "selectCategory")}
 `;
 }
 
-export function pendingDisputesContent(data) {
+export function pendingDisputesContent(data, language = "en") {
   if (!data.escrows.length) {
     return `
-<b>🟡 Pending Disputes</b>
-No pending disputes.
+<b>${translateEscrow(language, "pendingDisputes")}</b>
+${translateEscrow(language, "noPendingDisputes")}
 
 `;
   }
   const start = (data.page - 1) * data.limit + 1;
   const end = Math.min(data.page * data.limit, data.total);
-  let text = `<b>🟡 Pending Disputes</b>
-Showing ${start}-${end}
-of ${data.total}
+  let text = `<b>${translateEscrow(language, "pendingDisputes")}</b>
+${translateEscrow(language, "showing", { start, end, total: data.total })}
 `;
   for (const escrow of data.escrows) {
     text += `

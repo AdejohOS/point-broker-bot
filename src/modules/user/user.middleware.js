@@ -7,6 +7,7 @@ export async function syncTelegramUser(ctx, next) {
       await UserService.registerTelegramUser(ctx.from);
 
       const user = await UserRepository.findByTelegramId(ctx.from.id);
+      ctx.state.user = user;
 
       if (user?.status === "suspended") {
         return ctx.reply(

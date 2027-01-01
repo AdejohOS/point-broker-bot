@@ -1,17 +1,38 @@
 import { Markup } from "telegraf";
 import { formatMoney, fromMinorUnits } from "../../utils/money.js";
+import { translateEscrow } from "../escrow/escrow.translations.js";
 
-export function adminDisputeKeyboard() {
+export function adminDisputeKeyboard(language = "en") {
   return Markup.inlineKeyboard([
-    [Markup.button.callback("🟡 Pending Disputes", "ADMIN_PENDING_DISPUTES:1")],
+    [
+      Markup.button.callback(
+        translateEscrow(language, "pendingDisputes"),
+        "ADMIN_PENDING_DISPUTES:1",
+      ),
+    ],
 
-    [Markup.button.callback("✅ Settled Disputes", "ADMIN_SETTLED_DISPUTES:1")],
+    [
+      Markup.button.callback(
+        translateEscrow(language, "settledDisputes"),
+        "ADMIN_SETTLED_DISPUTES:1",
+      ),
+    ],
 
-    [Markup.button.callback("⬅ Admin Panel", "ADMIN_PANEL")],
+    [
+      Markup.button.callback(
+        translateEscrow(language, "adminPanel"),
+        "ADMIN_PANEL",
+      ),
+    ],
   ]);
 }
 
-export function pendingDisputesKeyboard(escrows, page, totalPages) {
+export function pendingDisputesKeyboard(
+  escrows,
+  page,
+  totalPages,
+  language = "en",
+) {
   const buttons = [];
 
   for (const escrow of escrows) {
@@ -31,7 +52,7 @@ export function pendingDisputesKeyboard(escrows, page, totalPages) {
   if (page > 1) {
     nav.push(
       Markup.button.callback(
-        "⬅ Previous",
+        translateEscrow(language, "previous"),
 
         `ADMIN_PENDING_DISPUTES:${page - 1}`,
       ),
@@ -41,7 +62,7 @@ export function pendingDisputesKeyboard(escrows, page, totalPages) {
   if (page < totalPages) {
     nav.push(
       Markup.button.callback(
-        "Next ➡",
+        translateEscrow(language, "next"),
 
         `ADMIN_PENDING_DISPUTES:${page + 1}`,
       ),
@@ -54,7 +75,7 @@ export function pendingDisputesKeyboard(escrows, page, totalPages) {
 
   buttons.push([
     Markup.button.callback(
-      "⬅ Dispute Center",
+      translateEscrow(language, "disputeCenter"),
 
       "ADMIN_DISPUTES",
     ),
@@ -63,22 +84,27 @@ export function pendingDisputesKeyboard(escrows, page, totalPages) {
   return Markup.inlineKeyboard(buttons);
 }
 
-export function adminEscrowKeyboard(escrow) {
+export function adminEscrowKeyboard(escrow, language = "en") {
   return Markup.inlineKeyboard([
     [
       Markup.button.callback(
-        "✅ Release to Seller",
+        translateEscrow(language, "releaseToSeller"),
         `ADMIN_RELEASE_ESCROW:${escrow.id}`,
       ),
     ],
 
     [
       Markup.button.callback(
-        "↩ Refund Buyer",
+        translateEscrow(language, "refundBuyer"),
         `ADMIN_REFUND_ESCROW:${escrow.id}`,
       ),
     ],
 
-    [Markup.button.callback("⬅ Pending Disputes", "ADMIN_PENDING_DISPUTES:1")],
+    [
+      Markup.button.callback(
+        translateEscrow(language, "pendingDisputes"),
+        "ADMIN_PENDING_DISPUTES:1",
+      ),
+    ],
   ]);
 }

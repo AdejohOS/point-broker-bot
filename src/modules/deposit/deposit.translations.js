@@ -225,6 +225,36 @@ const translations = {
     reportDeliveryFailed:
       "Не удалось доставить отчёт о пополнении. Пожалуйста, обратитесь в поддержку.",
   },
+
+  ar: {
+    chooseNetwork: "اختر شبكة الإيداع المفضلة لديك.",
+    enterAmount: "أدخل المبلغ الذي ترغب في إيداعه.",
+    minimumDeposit: "الحد الأدنى للإيداع: ${amount}",
+    noAddress:
+      "لا يوجد عنوان إيداع متاح لهذه الشبكة حالياً. يرجى التواصل مع الدعم.",
+    invalidAmount: "❌ يرجى إدخال مبلغ صحيح.",
+    depositTitle: "إيداع {network}",
+    address: "عنوان الإيداع",
+
+    accountCredit: "المبلغ الذي سيضاف إلى الحساب",
+    transactionFee: "رسوم المعاملة (2%)",
+    totalToSend: "إجمالي المبلغ المطلوب إرساله",
+    amount: "المبلغ",
+
+    warning: "⚠️ أرسل {network} فقط إلى هذا العنوان.",
+    instruction: "بعد إتمام الدفع، اضغط على «لقد قمت بالإيداع».",
+    deposited: "لقد قمت بالإيداع",
+    back: "⬅️ العودة إلى شبكات الإيداع",
+    backToMainMenu: "⬅️ العودة إلى القائمة الرئيسية",
+    notificationSent:
+      "✅ تم إرسال بلاغ الإيداع بنجاح. سيصبح رصيدك متاحاً بعد تأكيد المعاملة على البلوكشين.",
+    startRequired: "يرجى تشغيل البوت باستخدام /start قبل إجراء الإيداع.",
+    userNotFound: "لم يتم العثور على حساب المستخدم. يرجى التواصل مع الدعم.",
+    invalidDepositAmount:
+      "مبلغ الإيداع غير صالح. يرجى بدء عملية الإيداع مرة أخرى.",
+    reportUnavailable: "تعذر إرسال بلاغ الإيداع. يرجى التواصل مع الدعم.",
+    reportDeliveryFailed: "تعذر تسليم بلاغ الإيداع. يرجى التواصل مع الدعم.",
+  },
 };
 
 export function translateDeposit(language, key, variables = {}) {

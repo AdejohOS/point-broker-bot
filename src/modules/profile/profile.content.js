@@ -9,6 +9,7 @@ const languageLocales = {
   zh: "zh-CN",
   hi: "hi-IN",
   ru: "ru-RU",
+  ar: "ar",
 };
 
 export function profileMessage({
@@ -53,7 +54,9 @@ export function profileMessage({
       user.username ? `@${user.username}` : translate(language, "notSet")
     }`,
     `${translate(language, "telegramId")}: <a href="tg://user?id=${user.telegramId}">${user.telegramId}</a>`,
-    `${translate(language, "preferredLanguage")}: ${language.toUpperCase()}`,
+    `${translate(language, "preferredLanguage")}: ${
+      translate(language, "languageName")
+    }`,
     `${translate(language, "joined")}: ${joined}`,
     "",
     `💵 ${translate(language, "availableBalance")}: ${available}`,

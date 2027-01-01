@@ -17,7 +17,9 @@ export function registerAdminLookupActions(bot) {
   bot.action("USER_LOOKUP", async (ctx) => {
     await ctx.answerCbQuery();
 
-    await ctx.editMessageText(userLookupContent(), {
+    const language = ctx.state.user?.preferredLanguage || "en";
+
+    await ctx.editMessageText(userLookupContent(language), {
       parse_mode: "HTML",
       reply_markup: userLookupKeyboard().reply_markup,
     });
@@ -59,6 +61,8 @@ export function registerAdminLookupActions(bot) {
       });
     }
 
+    const language = ctx.state.user?.preferredLanguage || "en";
+
     await ctx.answerCbQuery("Investigating locked funds...");
 
     const userId = ctx.match[1];
@@ -66,7 +70,7 @@ export function registerAdminLookupActions(bot) {
     try {
       const result = await LockedFundsService.investigate(userId);
 
-      await ctx.editMessageText(lockedFundsContent(result), {
+      await ctx.editMessageText(lockedFundsContent(result, language), {
         parse_mode: "HTML",
         reply_markup: Markup.inlineKeyboard([
           [

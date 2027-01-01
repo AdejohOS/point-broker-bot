@@ -5,10 +5,11 @@ import { ESCROW_STATUS } from "../../utils/references.js";
 
 export async function sendEscrowConfirmation(ctx) {
   const state = getEscrowState(ctx.from.id);
+  const language = ctx.state.user?.preferredLanguage || "en";
 
-  return ctx.reply(escrowConfirmation(state), {
+  return ctx.reply(escrowConfirmation(state, language), {
     parse_mode: "HTML",
-    reply_markup: confirmEscrowKeyboard().reply_markup,
+    reply_markup: confirmEscrowKeyboard(language).reply_markup,
   });
 }
 

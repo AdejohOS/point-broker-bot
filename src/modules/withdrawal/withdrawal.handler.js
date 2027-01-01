@@ -24,7 +24,12 @@ export function registerWithdrawalHandler(bot) {
     const user = await UserRepository.findByTelegramId(ctx.from.id);
 
     if (!user) {
-      return ctx.reply(translateWithdrawal("en", "userNotFound"));
+      return ctx.reply(
+        translateWithdrawal(
+          ctx.state.user?.preferredLanguage || "en",
+          "userNotFound",
+        ),
+      );
     }
 
     const language = user.preferredLanguage || "en";

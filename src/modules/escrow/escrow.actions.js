@@ -26,15 +26,52 @@ import { EscrowRepository } from "./escrow.repository.js";
 import { EscrowRatingRepository } from "./escrow.rating.repository.js";
 import { EscrowRatingService } from "./escrow.rating.service.js";
 import { escrowRatingKeyboard, rateEscrowButton } from "./escrow.keyboard.js";
+import { translateEscrow } from "./escrow.translations.js";
+
+const languageFor = (ctx) => ctx.state.user?.preferredLanguage || "en";
+const translate = (ctx, key, variables) =>
+  translateEscrow(languageFor(ctx), key, variables);
+
+const errorTranslationKeys = new Map([
+  ["User account not found.", "accountNotFound"],
+  ["You cannot create an escrow with yourself.", "noSelfDeal"],
+  ["Deal not found.", "escrowNotFound"],
+  ["Deals not found.", "escrowNotFound"],
+  ["Escrow not found.", "escrowNotFound"],
+  ["You can only rate a completed escrow.", "ratingCompletedOnly"],
+  ["You did not participate in this escrow.", "ratingNotParticipant"],
+  ["You have already rated this escrow.", "alreadyRated"],
+  [
+    "🚫 Your account has been blocked. You cannot create escrow deals.",
+    "escrowUnavailable",
+  ],
+  [
+    "🚫 This user has been blocked from PointBroker. You cannot create an escrow with this user. Please choose another trading partner.",
+    "escrowUnavailable",
+  ],
+]);
+
+function errorMessage(ctx, error) {
+  const message = error instanceof Error ? error.message : String(error || "");
+  const key = errorTranslationKeys.get(message);
+
+  return key ? translate(ctx, key) : message || translate(ctx, "error");
+}
+
+async function languageForTelegramId(telegramId) {
+  const user = await UserRepository.findByTelegramId(telegramId);
+  return user?.preferredLanguage || "en";
+}
 
 export function registerEscrowActions(bot) {
   bot.action("ESCROW_PANEL", async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
-    await ctx.editMessageText("🤝 *Deal Menu*", {
+    await ctx.editMessageText(translate(ctx, "menu"), {
       parse_mode: "Markdown",
 
-      reply_markup: escrowKeyboard().reply_markup,
+      reply_markup: escrowKeyboard(language).reply_markup,
     });
   });
 
@@ -47,14 +84,11 @@ export function registerEscrowActions(bot) {
 
     console.log("SET ESCROW:", ctx.from.id, getEscrowState(ctx.from.id));
 
-    await ctx.reply(
-      "🔎 Find a seller to create an escrow deal with.\n\nEnter the seller's Telegram username, including @. Example: @username001",
-      {
-        reply_markup: {
-          force_reply: true,
-        },
+    await ctx.reply(`🔎 ${translate(ctx, "enterSeller")}`, {
+      reply_markup: {
+        force_reply: true,
       },
-    );
+    });
   });
 
   // Start searching for a registered PointBrokerBot user.
@@ -65,14 +99,11 @@ export function registerEscrowActions(bot) {
       step: "SEARCH_USER",
     });
 
-    await ctx.reply(
-      "🔎 Find a user to create an escrow deal with.\n\nEnter their Telegram username, including @. Example: @seller123",
-      {
-        reply_markup: {
-          force_reply: true,
-        },
+    await ctx.reply(`🔎 ${translate(ctx, "enterSeller")}`, {
+      reply_markup: {
+        force_reply: true,
       },
-    );
+    });
   });
 
   // Select the user found by the search.
@@ -82,29 +113,30 @@ export function registerEscrowActions(bot) {
     const state = getEscrowState(ctx.from.id);
 
     if (!state || state.step !== "SEARCH_RESULT" || !state.seller) {
-      return ctx.reply(
-        "Your search session has expired. Please search for the user again.",
-      );
+      return ctx.reply(translate(ctx, "sessionExpired"));
     }
 
     // Fetch the latest seller record
     const seller = await UserRepository.findById(state.seller.id);
 
     if (!seller) {
-      return ctx.reply("❌ This user could not be found.");
+      return ctx.reply(
+        translate(ctx, "userNotFound", {
+          username: state.seller.username || "",
+        }),
+      );
     }
 
     if (seller.status === "banned") {
       clearEscrowState(ctx.from.id);
 
-      return ctx.reply(
-        "🚫 <b>Escrow Unavailable</b>\n\nThe user you are trying to trade with has been banned from PointBroker.",
-        { parse_mode: "HTML" },
-      );
+      return ctx.reply(translate(ctx, "escrowUnavailable"), {
+        parse_mode: "HTML",
+      });
     }
 
     if (String(seller.telegramId) === String(ctx.from.id)) {
-      return ctx.reply("You cannot create a deal with yourself.");
+      return ctx.reply(translate(ctx, "noSelfDeal"));
     }
 
     setEscrowState(ctx.from.id, {
@@ -114,7 +146,7 @@ export function registerEscrowActions(bot) {
     });
 
     await ctx.reply(
-      `🤝 Creating a deal with @${seller.username}.\n\nEnter the deal amount.`,
+      `${translate(ctx, "createWithUser")} @${seller.username}.\n\n${translate(ctx, "amount")}`,
       {
         reply_markup: {
           force_reply: true,
@@ -126,11 +158,12 @@ export function registerEscrowActions(bot) {
   // Cancel the search.
   bot.action("CANCEL_ESCROW_SEARCH", async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     clearEscrowState(ctx.from.id);
 
-    await ctx.editMessageText("User search cancelled.", {
-      reply_markup: escrowKeyboard().reply_markup,
+    await ctx.editMessageText(translate(ctx, "creationCancelled"), {
+      reply_markup: escrowKeyboard(language).reply_markup,
     });
   });
 
@@ -138,9 +171,10 @@ export function registerEscrowActions(bot) {
     await ctx.answerCbQuery();
 
     const state = getEscrowState(ctx.from.id);
+    const language = languageFor(ctx);
 
     if (!state || !state.seller) {
-      return ctx.reply("Your escrow session has expired. Please start again.");
+      return ctx.reply(translate(ctx, "sessionExpired"));
     }
 
     try {
@@ -148,27 +182,24 @@ export function registerEscrowActions(bot) {
       const seller = await UserRepository.findById(state.seller.id);
 
       if (!buyer) {
-        return ctx.reply("Your PointBroker account could not be found.");
+        return ctx.reply(translate(ctx, "accountNotFound"));
       }
 
       if (buyer.status === "banned") {
         clearEscrowState(ctx.from.id);
-        return ctx.reply(
-          "🚫 Your account has been banned. You cannot create escrow deals.",
-        );
+        return ctx.reply(translate(ctx, "escrowUnavailable"));
       }
 
       if (!seller || seller.status === "banned") {
         clearEscrowState(ctx.from.id);
 
-        return ctx.reply(
-          "🚫 <b>Escrow Unavailable</b>\n\nThe user you are trying to trade with has been banned from PointBroker.\n\nPlease choose another trading partner.",
-          { parse_mode: "HTML" },
-        );
+        return ctx.reply(translate(ctx, "escrowUnavailable"), {
+          parse_mode: "HTML",
+        });
       }
 
       if (String(seller.telegramId) === String(ctx.from.id)) {
-        return ctx.reply("You cannot create an escrow with yourself.");
+        return ctx.reply(translate(ctx, "noSelfDeal"));
       }
 
       const escrow = await EscrowService.create({
@@ -182,50 +213,54 @@ export function registerEscrowActions(bot) {
       clearEscrowState(ctx.from.id);
 
       await ctx.editMessageText(
-        `✅ <b>Deal Created Successfully</b>
+        `<b>${translate(ctx, "createSuccess")}</b>
 
-<b>Deal Number</b>
+<b>${translate(ctx, "escrowNumber")}</b>
 <code>${escrow.escrowNumber}</code>
 
-<b>Status</b>
-<b>${escrow.status.toUpperCase()}</b>
+<b>${translate(ctx, "status")}</b>
+<b>${translate(ctx, "pending")}</b>
 
-💰 Your funds have been securely locked.
+${translate(ctx, "fundsLocked")}
 
-Waiting for the seller to accept.`,
+${translate(ctx, "waitingSeller")}`,
         {
           parse_mode: "HTML",
-          reply_markup: escrowKeyboard().reply_markup,
+          reply_markup: escrowKeyboard(language).reply_markup,
         },
       );
 
       const details = await EscrowService.getEscrow(escrow.id);
 
+      const sellerLanguage = await languageForTelegramId(
+        details.sellerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.sellerTelegramId,
-        `<b>🤝 New Deal Request</b>
+        `<b>${translateEscrow(sellerLanguage, "newRequest")}</b>
 
-<b>Deal</b>
+<b>${translateEscrow(sellerLanguage, "escrowNumber")}</b>
 <code>${details.escrowNumber}</code>
 
-📨 <b>From</b> @${details.buyerUsername}
-💰 <b>Amount</b> <b>$${formatMoney(fromMinorUnits(details.amount))}</b>
-📦 <b>Item</b> ${details.title}
+📨 <b>${translateEscrow(sellerLanguage, "buyer")}</b> @${details.buyerUsername}
+💰 <b>${translateEscrow(sellerLanguage, "amount")}</b> <b>$${formatMoney(fromMinorUnits(details.amount))}</b>
+<b>${translateEscrow(sellerLanguage, "item")}</b> ${details.title}
 
-📝 <b>Description</b>
+<b>${translateEscrow(sellerLanguage, "description")}</b>
 <blockquote>${details.description}</blockquote>
 
-The buyer's funds have already been secured.
+${translateEscrow(sellerLanguage, "fundsSecured")}
 
-Please review the deal before accepting.`,
+${translateEscrow(sellerLanguage, "reviewRequest")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, sellerLanguage)
+            .reply_markup,
         },
       );
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
 
@@ -234,11 +269,12 @@ Please review the deal before accepting.`,
 
     clearEscrowState(ctx.from.id);
 
-    await ctx.editMessageText("❌ Deal creation cancelled.");
+    await ctx.editMessageText(translate(ctx, "creationCancelled"));
   });
 
   bot.action(/^CANCEL_PENDING_ESCROW:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     try {
       const escrow = await EscrowService.cancelPending(
@@ -249,9 +285,9 @@ Please review the deal before accepting.`,
       const details = await EscrowService.getEscrow(escrow.id);
 
       await ctx.editMessageText(
-        `<b>Deal Cancelled</b>
+        `<b>${translate(ctx, "escrowCancelled")}</b>
 
-Your locked funds have been refunded to your wallet.`,
+${translate(ctx, "fundsRefunded")}`,
         {
           parse_mode: "HTML",
         },
@@ -259,14 +295,18 @@ Your locked funds have been refunded to your wallet.`,
 
       // Notify seller if possible
       try {
+        const sellerLanguage = await languageForTelegramId(
+          details.sellerTelegramId,
+        );
         await ctx.telegram.sendMessage(
           details.sellerTelegramId,
-          `<b>Deal Cancelled</b>
+          `<b>${translateEscrow(sellerLanguage, "escrowCancelled")}</b>
 
-The buyer cancelled this deal before acceptance.`,
+${translateEscrow(sellerLanguage, "buyerCancelled")}`,
           {
             parse_mode: "HTML",
-            reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+            reply_markup: viewEscrowKeyboard(details.id, sellerLanguage)
+              .reply_markup,
           },
         );
       } catch (err) {
@@ -277,7 +317,7 @@ The buyer cancelled this deal before acceptance.`,
       }
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
 
@@ -288,97 +328,115 @@ The buyer cancelled this deal before acceptance.`,
       const escrowId = ctx.match[1];
 
       const seller = await UserRepository.findByTelegramId(ctx.from.id);
+      const language = languageFor(ctx);
 
       const escrow = await EscrowService.acceptEscrow(escrowId, seller.id);
 
       const details = await EscrowService.getEscrow(escrow.id);
 
-      await ctx.editMessageText(escrowDetailsContent(details), {
+      await ctx.editMessageText(escrowDetailsContent(details, language), {
         parse_mode: "HTML",
-        reply_markup: escrowDetailsKeyboard(details, ctx.from.id).reply_markup,
+        reply_markup: escrowDetailsKeyboard(details, ctx.from.id, language)
+          .reply_markup,
       });
 
+      const buyerLanguage = await languageForTelegramId(
+        details.buyerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.buyerTelegramId,
-        `<b>✅ Deal Accepted</b>
+        `<b>${translateEscrow(buyerLanguage, "escrowAccepted")}</b>
 
-The seller has accepted your deal.
+${translateEscrow(buyerLanguage, "sellerAccepted")}
 
-Funds are locked and the deal is now active.`,
+${translateEscrow(buyerLanguage, "escrowActive")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+            .reply_markup,
         },
       );
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
   bot.action(/^REJECT_ESCROW:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
 
     try {
+      const language = languageFor(ctx);
       const seller = await UserRepository.findByTelegramId(ctx.from.id);
 
       const escrow = await EscrowService.reject(ctx.match[1], seller.id);
 
       const details = await EscrowService.getEscrow(escrow.id);
 
-      await ctx.editMessageText(escrowDetailsContent(details), {
+      await ctx.editMessageText(escrowDetailsContent(details, language), {
         parse_mode: "HTML",
-        reply_markup: escrowDetailsKeyboard(details, ctx.from.id).reply_markup,
+        reply_markup: escrowDetailsKeyboard(details, ctx.from.id, language)
+          .reply_markup,
       });
 
+      const buyerLanguage = await languageForTelegramId(
+        details.buyerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.buyerTelegramId,
-        `<b>❌ Deal Rejected</b>
+        `<b>${translateEscrow(buyerLanguage, "escrowRejected")}</b>
 
-The seller declined this deal request.
+${translateEscrow(buyerLanguage, "sellerDeclined")}
 
-Your locked funds have been refunded to your wallet.`,
+${translateEscrow(buyerLanguage, "fundsRefunded")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+            .reply_markup,
         },
       );
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
   bot.action("ESCROW_PENDING", async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     const escrows = await EscrowService.getPending(ctx.from.id);
+    const user = await UserRepository.findByTelegramId(ctx.from.id);
 
-    await ctx.editMessageText(pendingEscrowsContent(escrows), {
-      parse_mode: "HTML",
+    await ctx.editMessageText(
+      pendingEscrowsContent(escrows, user.id, language),
+      {
+        parse_mode: "HTML",
 
-      reply_markup: pendingEscrowsKeyboard(escrows).reply_markup,
-    });
+        reply_markup: pendingEscrowsKeyboard(escrows, language).reply_markup,
+      },
+    );
   });
 
   bot.action(/^VIEW_ESCROW:(.+)$/, async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     const escrowId = ctx.match[1];
 
     const escrow = await EscrowService.getEscrow(escrowId);
 
     if (!escrow) {
-      return ctx.reply("Deal not found.");
+      return ctx.reply(translate(ctx, "escrowNotFound"));
     }
 
     let keyboard;
 
     if (isAdmin(ctx.from.id) && escrow.status === ESCROW_STATUS.DISPUTED) {
-      keyboard = adminEscrowKeyboard(escrow);
+      keyboard = adminEscrowKeyboard(escrow, language);
     } else {
-      keyboard = escrowDetailsKeyboard(escrow, ctx.from.id);
+      keyboard = escrowDetailsKeyboard(escrow, ctx.from.id, language);
     }
 
-    await ctx.editMessageText(escrowDetailsContent(escrow), {
+    await ctx.editMessageText(escrowDetailsContent(escrow, language), {
       parse_mode: "HTML",
       reply_markup: keyboard.reply_markup,
     });
@@ -391,35 +449,40 @@ Your locked funds have been refunded to your wallet.`,
       await ctx.answerCbQuery();
 
       try {
+        const language = languageFor(ctx);
         const escrow = await EscrowService.deliver(ctx.match[1], ctx.from.id);
 
         const details = await EscrowService.getEscrow(escrow.id);
+        const buyerLanguage = await languageForTelegramId(
+          details.buyerTelegramId,
+        );
 
         await ctx.telegram.sendMessage(
           details.buyerTelegramId,
 
-          `<b>📦 Item Delivered</b>
+          `<b>${translateEscrow(buyerLanguage, "itemDelivered")}</b>
 
-The seller has marked the item as delivered.
+${translateEscrow(buyerLanguage, "sellerDelivered")}
 
-Please inspect it carefully before releasing payment.`,
+${translateEscrow(buyerLanguage, "inspectItem")}`,
 
           {
             parse_mode: "HTML",
 
-            reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+            reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+              .reply_markup,
           },
         );
 
-        await ctx.editMessageText(escrowDetailsContent(details), {
+        await ctx.editMessageText(escrowDetailsContent(details, language), {
           parse_mode: "HTML",
-          reply_markup: escrowDetailsKeyboard(details, ctx.from.id)
+          reply_markup: escrowDetailsKeyboard(details, ctx.from.id, language)
             .reply_markup,
         });
       } catch (error) {
         console.error(error);
 
-        await ctx.reply(error.message);
+        await ctx.reply(errorMessage(ctx, error));
       }
     },
   );
@@ -428,57 +491,75 @@ Please inspect it carefully before releasing payment.`,
     await ctx.answerCbQuery();
 
     try {
+      const language = languageFor(ctx);
       const escrow = await EscrowService.release(ctx.match[1], ctx.from.id);
 
       const details = await EscrowService.getEscrow(escrow.id);
 
       // Notify the buyer
       await ctx.editMessageText(
-        `🎉 <b>Payment Released</b>
+        `<b>${translate(ctx, "paymentReleased")}</b>
 
-The seller has been paid successfully.
+${translate(ctx, "sellerPaid")}
 
-Deal completed.`,
+${translate(ctx, "escrowCompleted")}`,
         {
           parse_mode: "HTML",
           reply_markup: Markup.inlineKeyboard([
-            [rateEscrowButton(escrow.id, "⭐ Rate Seller")],
-            [Markup.button.callback("📜 Completed Deals", "ESCROW_COMPLETED")],
+            [rateEscrowButton(escrow.id, translate(ctx, "rateSeller"))],
+            [
+              Markup.button.callback(
+                translate(ctx, "completedEscrows"),
+                "ESCROW_COMPLETED",
+              ),
+            ],
           ]).reply_markup,
         },
       );
 
       // Notify the seller
+      const sellerLanguage = await languageForTelegramId(
+        details.sellerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.sellerTelegramId,
-        `<b>🎉 Payment Released</b>
+        `<b>${translateEscrow(sellerLanguage, "paymentReleased")}</b>
 
-The buyer has released the deal.
+${translateEscrow(sellerLanguage, "buyerReleased")}
 
 💰 <b>$${formatMoney(fromMinorUnits(details.amount))}</b>
 
-The funds have been credited to your wallet.
+${translateEscrow(sellerLanguage, "creditedWallet")}
 
-You can now rate the buyer for this completed deal.`,
+${translateEscrow(sellerLanguage, "rateBuyerPrompt")}`,
         {
           parse_mode: "HTML",
           reply_markup: Markup.inlineKeyboard([
-            [rateEscrowButton(details.id, "⭐ Rate Buyer")],
-            [Markup.button.callback("📜 Completed Deals", "ESCROW_COMPLETED")],
+            [
+              rateEscrowButton(
+                details.id,
+                translateEscrow(sellerLanguage, "rateBuyer"),
+              ),
+            ],
+            [
+              Markup.button.callback(
+                translateEscrow(sellerLanguage, "completedEscrows"),
+                "ESCROW_COMPLETED",
+              ),
+            ],
           ]).reply_markup,
         },
       );
     } catch (error) {
       console.error("Failed to release escrow:", error);
 
-      await ctx.reply(
-        error.message || "Unable to release the payment. Please try again.",
-      );
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
 
   bot.action(/^ESCROW_LIST:(.+):(\d+)$/, async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     const status = ctx.match[1];
 
@@ -495,6 +576,7 @@ You can now rate the buyer for this completed deal.`,
         data.page,
         data.total,
         data.limit,
+        language,
       ),
       {
         parse_mode: "HTML",
@@ -504,12 +586,14 @@ You can now rate the buyer for this completed deal.`,
           data.page,
           totalPages,
           data.escrows,
+          language,
         ).reply_markup,
       },
     );
   });
   bot.action(/^ESCROW_ACTIVE:(\d+)$/, async (ctx) => {
     await ctx.answerCbQuery();
+    const language = languageFor(ctx);
 
     const page = Number(ctx.match[1]);
 
@@ -519,11 +603,12 @@ You can now rate the buyer for this completed deal.`,
 
     await ctx.editMessageText(
       escrowListContent(
-        "🔒 Active Deals",
+        "active",
         data.escrows,
         data.page,
         data.total,
         data.limit,
+        language,
       ),
       {
         parse_mode: "HTML",
@@ -532,6 +617,7 @@ You can now rate the buyer for this completed deal.`,
           data.page,
           totalPages,
           data.escrows,
+          language,
         ).reply_markup,
       },
     );
@@ -541,16 +627,17 @@ You can now rate the buyer for this completed deal.`,
 
     async (ctx) => {
       await ctx.answerCbQuery();
+      const language = languageFor(ctx);
 
       const summary = await EscrowService.getHistorySummary(ctx.from.id);
 
       await ctx.editMessageText(
-        escrowHistoryContent(summary),
+        escrowHistoryContent(summary, language),
 
         {
           parse_mode: "HTML",
 
-          reply_markup: escrowHistoryKeyboard().reply_markup,
+          reply_markup: escrowHistoryKeyboard(language).reply_markup,
         },
       );
     },
@@ -565,17 +652,17 @@ You can now rate the buyer for this completed deal.`,
     });
 
     await ctx.reply(
-      `⚖️ <b>Open Dispute</b>
+      `<b>${translate(ctx, "disputeTitle")}</b>
 
-Tell us why you are opening this dispute.
+${translate(ctx, "disputeReason")}
 
-Examples:
+${translate(ctx, "disputeExamples")}
 
-• Seller accepted but has not delivered
-• Item not delivered
-• Wrong item received
-• Item damaged
-• Buyer/Seller is not following the agreement`,
+${translate(ctx, "disputeSellerNotDelivered")}
+${translate(ctx, "disputeNotDelivered")}
+${translate(ctx, "disputeWrongItem")}
+${translate(ctx, "disputeDamaged")}
+${translate(ctx, "disputeAgreement")}`,
       {
         parse_mode: "HTML",
         reply_markup: {
@@ -595,44 +682,50 @@ Examples:
       );
 
       await ctx.editMessageText(
-        `✅ <b>Dispute Resolved</b>
+        `<b>${translate(ctx, "disputeResolved")}</b>
 
-Funds have been released to the seller.`,
+${translate(ctx, "fundsReleasedSeller")}`,
         {
           parse_mode: "HTML",
         },
       );
 
-      // Notify Buyer
+      const buyerLanguage = await languageForTelegramId(
+        details.buyerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.buyerTelegramId,
-        `✅ <b>Dispute Resolved</b>
+        `<b>${translateEscrow(buyerLanguage, "disputeResolved")}</b>
 
-The dispute has been reviewed.
+${translateEscrow(buyerLanguage, "disputeReviewed")}
 
-The funds have been released to the seller.`,
+${translateEscrow(buyerLanguage, "fundsReleasedSeller")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+            .reply_markup,
         },
       );
 
-      // Notify Seller
+      const sellerLanguage = await languageForTelegramId(
+        details.sellerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.sellerTelegramId,
-        `🎉 <b>Dispute Resolved</b>
+        `<b>${translateEscrow(sellerLanguage, "disputeResolved")}</b>
 
-The administrator ruled in your favour.
+${translateEscrow(sellerLanguage, "adminRuledSeller")}
 
-The deal funds have been credited to your wallet.`,
+${translateEscrow(sellerLanguage, "escrowFundsCredited")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, sellerLanguage)
+            .reply_markup,
         },
       );
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
   bot.action(/^ADMIN_REFUND_ESCROW:(.+)$/, async (ctx) => {
@@ -645,44 +738,50 @@ The deal funds have been credited to your wallet.`,
       );
 
       await ctx.editMessageText(
-        `↩ <b>Dispute Resolved</b>
+        `<b>${translate(ctx, "disputeResolved")}</b>
 
-The buyer has been refunded.`,
+${translate(ctx, "buyerRefunded")}`,
         {
           parse_mode: "HTML",
         },
       );
 
-      // Notify Buyer
+      const buyerLanguage = await languageForTelegramId(
+        details.buyerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.buyerTelegramId,
-        `🎉 <b>Dispute Resolved</b>
+        `<b>${translateEscrow(buyerLanguage, "disputeResolved")}</b>
 
-The administrator ruled in your favour.
+${translateEscrow(buyerLanguage, "adminRuledSeller")}
 
-Your deal funds have been refunded to your wallet.`,
+${translateEscrow(buyerLanguage, "refundWallet")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, buyerLanguage)
+            .reply_markup,
         },
       );
 
-      // Notify Seller
+      const sellerLanguage = await languageForTelegramId(
+        details.sellerTelegramId,
+      );
       await ctx.telegram.sendMessage(
         details.sellerTelegramId,
-        `⚖️ <b>Dispute Resolved</b>
+        `<b>${translateEscrow(sellerLanguage, "disputeResolved")}</b>
 
-The administrator ruled in favour of the buyer.
+${translateEscrow(sellerLanguage, "adminRuledBuyer")}
 
-The deal has been refunded.`,
+${translateEscrow(sellerLanguage, "escrowRefunded")}`,
         {
           parse_mode: "HTML",
-          reply_markup: viewEscrowKeyboard(details.id).reply_markup,
+          reply_markup: viewEscrowKeyboard(details.id, sellerLanguage)
+            .reply_markup,
         },
       );
     } catch (error) {
       console.error(error);
-      await ctx.reply(error.message);
+      await ctx.reply(errorMessage(ctx, error));
     }
   });
 
@@ -693,17 +792,17 @@ The deal has been refunded.`,
       const escrow = await EscrowRepository.findById(ctx.match[1]);
 
       if (!escrow) {
-        return ctx.reply("Escrow not found.");
+        return ctx.reply(translate(ctx, "escrowNotFound"));
       }
 
       if (escrow.status !== ESCROW_STATUS.COMPLETED) {
-        return ctx.reply("Only completed escrows can be rated.");
+        return ctx.reply(translate(ctx, "ratingCompletedOnly"));
       }
 
       const user = await UserRepository.findByTelegramId(ctx.from.id);
 
       if (!user) {
-        return ctx.reply("Your PointBroker account could not be found.");
+        return ctx.reply(translate(ctx, "accountNotFound"));
       }
 
       let reviewedUserId;
@@ -713,7 +812,7 @@ The deal has been refunded.`,
       } else if (escrow.sellerId === user.id) {
         reviewedUserId = escrow.buyerId;
       } else {
-        return ctx.reply("You did not participate in this escrow.");
+        return ctx.reply(translate(ctx, "ratingNotParticipant"));
       }
 
       const existing = await EscrowRatingRepository.findByEscrowAndReviewer(
@@ -722,15 +821,15 @@ The deal has been refunded.`,
       );
 
       if (existing) {
-        return ctx.reply("⭐ You have already rated this escrow.");
+        return ctx.reply(translate(ctx, "alreadyRated"));
       }
 
       return ctx.reply(
-        `⭐ <b>Rate Your Escrow Experience</b>
+        `${translate(ctx, "ratingTitle")}
 
-Escrow: <code>${escrow.escrowNumber}</code>
+${translate(ctx, "escrowNumber")}: <code>${escrow.escrowNumber}</code>
 
-How would you rate your experience with the other participant?`,
+${translate(ctx, "ratingPrompt")}`,
         {
           parse_mode: "HTML",
           reply_markup: escrowRatingKeyboard(escrow.id).reply_markup,
@@ -738,7 +837,7 @@ How would you rate your experience with the other participant?`,
       );
     } catch (error) {
       console.error("Failed to open escrow rating:", error);
-      return ctx.reply("Unable to open the rating form. Please try again.");
+      return ctx.reply(errorMessage(ctx, error));
     }
   });
 
@@ -749,7 +848,7 @@ How would you rate your experience with the other participant?`,
       const user = await UserRepository.findByTelegramId(ctx.from.id);
 
       if (!user) {
-        return ctx.reply("Your PointBroker account could not be found.");
+        return ctx.reply(translate(ctx, "accountNotFound"));
       }
 
       const [, escrowId, ratingValue] = ctx.match;
@@ -761,29 +860,36 @@ How would you rate your experience with the other participant?`,
       });
 
       await ctx.editMessageText(
-        `⭐ <b>Rating Submitted Successfully!</b>
+        `${translate(ctx, "ratingSubmitted")}
 
-You rated your escrow experience ${ratingValue}/5 stars.
+${translate(ctx, "ratingScore", { rating: ratingValue })}
 
-Thank you for helping build trust on PointBroker!`,
+${translate(ctx, "ratingThanks")}`,
         {
           parse_mode: "HTML",
           reply_markup: Markup.inlineKeyboard([
-            [Markup.button.callback("🏠 Back to Main Menu", "MAIN_MENU")],
+            [
+              Markup.button.callback(
+                translate(ctx, "backToMainMenu"),
+                "MAIN_MENU",
+              ),
+            ],
           ]).reply_markup,
         },
       );
     } catch (error) {
       console.error("Failed to submit escrow rating:", error);
 
-      await ctx.reply(
-        error.message || "Unable to submit your rating. Please try again.",
-        {
-          reply_markup: Markup.inlineKeyboard([
-            [Markup.button.callback("🏠 Back to Main Menu", "MAIN_MENU")],
-          ]).reply_markup,
-        },
-      );
+      await ctx.reply(errorMessage(ctx, error), {
+        reply_markup: Markup.inlineKeyboard([
+          [
+            Markup.button.callback(
+              translate(ctx, "backToMainMenu"),
+              "MAIN_MENU",
+            ),
+          ],
+        ]).reply_markup,
+      });
     }
   });
 }

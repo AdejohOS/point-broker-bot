@@ -33,7 +33,7 @@ export class UserService {
   }
 
   static async setPreferredLanguage(telegramId, language) {
-    const supportedLanguages = ["en", "fr", "es", "de", "zh", "hi", "ru"];
+    const supportedLanguages = ["en", "fr", "es", "de", "zh", "hi", "ru", "ar"];
 
     if (!supportedLanguages.includes(language)) {
       throw new Error("Unsupported language");

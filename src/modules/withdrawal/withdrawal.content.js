@@ -9,6 +9,7 @@ const DATE_LOCALES = {
   zh: "zh-CN",
   hi: "hi-IN",
   ru: "ru-RU",
+  ar: "ar",
 };
 
 const STATUS_KEYS = {
